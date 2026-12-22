@@ -13,7 +13,7 @@ export function drawRoom(): Container {
 
   // mottled purple wall
   g.rect(ROOM.left, ROOM.top, W, H).fill(C.purple);
-  for (let i = 0; i < 320; i++) {
+  for (let i = 0; i < 900; i++) {
     const x = ROOM.left + rnd() * W, y = ROOM.top + rnd() * H, r = 18 + rnd() * 70;
     g.circle(x, y, r).fill({ color: rnd() < 0.5 ? 0x7d5ba0 : 0x9675b6, alpha: 0.35 + rnd() * 0.3 });
   }
@@ -115,6 +115,15 @@ export function drawRoom(): Container {
     g.circle(70 + i * 22, 214 - (i % 2) * 8, 4).stroke({ width: 2, color: C.ink });
   }
 
+  // repeating decoration along the rest of the wall, between tank slots
+  for (let k = -14; k <= 14; k++) {
+    if (Math.abs(k) < 2) continue;
+    const x = k * 430 + 215, kind = ((k % 4) + 4) % 4;
+    if (kind === 0) { g.roundRect(x - 60, -330, 120, 90, 8).fill(C.brownL).stroke({ width: LINE, color: C.ink }); g.rect(x - 48, -318, 96, 66).fill(C.blueL); g.circle(x - 12, -290, 16).fill(C.greenL).stroke({ width: 2, color: C.ink }); g.circle(x + 18, -282, 12).fill(C.greenL).stroke({ width: 2, color: C.ink }); }
+    if (kind === 1) { g.circle(x, -290, 46).fill(C.white).stroke({ width: LINE, color: C.ink }); g.moveTo(x, -290).lineTo(x, -320).moveTo(x, -290).lineTo(x + 22, -280).stroke({ width: 4, color: C.ink, cap: 'round' }); for (let a = 0; a < 3; a++) g.circle(x + Math.cos(a * 2.1) * 34, -290 + Math.sin(a * 2.1) * 34, 4).fill(C.ink); }
+    if (kind === 2) { g.roundRect(x - 80, -250, 160, 14, 5).fill(C.tealD).stroke({ width: LINE, color: C.ink }); g.roundRect(x - 60, -300, 30, 50, 6).fill(C.mustard).stroke({ width: LINE, color: C.ink }); g.circle(x + 20, -272, 22).fill(C.purpleL).stroke({ width: LINE, color: C.ink }); g.circle(x + 20, -276, 6).fill(C.ink); }
+    if (kind === 3) { g.roundRect(x - 70, -360, 140, 180, 10).fill(C.orangeL).stroke({ width: LINE, color: C.ink }); g.star(x, -280, 5, 44, 20).fill(C.yellow).stroke({ width: LINE, color: C.ink }); }
+  }
   // round alien rug and a toy ship on the right
   g.ellipse(560, 650, 260, 50).fill(C.mustard).stroke({ width: LINE, color: C.ink });
   g.roundRect(420, -300, 220, 280, 110).fill(C.tealD).stroke({ width: LINE, color: C.ink });

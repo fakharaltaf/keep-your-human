@@ -113,6 +113,13 @@ export class Game {
   // ---------- tanks and humans ----------
 
   tank(slot: number) { return this.tanks.find((t) => t.s.slot === slot); }
+
+  /** Nearest free shelf slot to the home tank (-1 and -2 are kept for the garden and the road). */
+  freeSlot(): number {
+    const used = new Set(this.tanks.map((t) => t.s.slot));
+    for (let k = 2; k < 40; k++) for (const s of [k, -k - 1]) if (!used.has(s)) return s;
+    return 40;
+  }
   get home() { return this.tank(0)!; }
 
   addTank(s = newTank(this.tanks.length)): Tank {

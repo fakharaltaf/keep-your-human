@@ -461,7 +461,7 @@ export const SCRIPTS2: Record<number, Script> = {
         if (def.id === 'emptytank') {
           const old = g.tank(1);
           if (old && !old.humans.length) g.removeTank(old);
-          const slot = g.tank(1) ? Math.max(4, ...g.tanks.map((tk) => tk.s.slot)) + 1 : 1;
+          const slot = g.tank(1) ? g.freeSlot() : 1;
           const nt = g.addTank(newTank(slot, st.child!.name));
           nt.s.theme = 1;
           g.focusTank(nt, 0.8);
@@ -484,7 +484,7 @@ export const SCRIPTS2: Record<number, Script> = {
 async function leaveHome(st: Story) {
   const g = st.g, kid = st.child!, home = st.home;
   for (const h of home.humans) h.setSymptom(null);
-  const nt = g.tanks.find((tk) => tk.s.label === kid.name && tk.s.slot !== 0) ?? g.addTank(newTank(Math.max(4, ...g.tanks.map((tk) => tk.s.slot)) + 1, kid.name));
+  const nt = g.tanks.find((tk) => tk.s.label === kid.name && tk.s.slot !== 0) ?? g.addTank(newTank(g.freeSlot(), kid.name));
   g.cam.focus((home.x + nt.x) / 2, 40, Math.max(0.3, Math.min(0.9, (g.cam.sw / g.cam.base) / (Math.abs(nt.x - home.x) + 420))));
   g.storyPhase = 'puzzle';
   const arrived = new Promise<void>((resolve) => {

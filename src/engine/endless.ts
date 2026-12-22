@@ -162,9 +162,7 @@ export async function openShop(st: Story) {
 
 export function addEndlessTank(st: Story) {
   const g = st.g;
-  const used = new Set(g.tanks.map((t) => t.s.slot));
-  let slot = 2;
-  while (used.has(slot)) slot++;
+  const slot = g.freeSlot();
   const t = g.addTank(newTank(slot));
   furnish(st, t, ['kitchen', 'bedroom'], ['bed', 'stove', 'table', 'sun', 'switch']);
   const traits = [pick(TRAIT_IDS), pick(TRAIT_IDS)].filter((v, i, a) => a.indexOf(v) === i);

@@ -9,12 +9,12 @@ These notes are the map for whoever continues the build. Game data lives in `src
 
 ## World
 - World units: a tank's inside is about 300 wide and 250 tall. An adult human is 47 tall.
-- Tanks sit on one long shelf at `slot * SLOT_X`:
+- Tanks sit on one long shelf at `slot * SLOT_X`. New tanks take `game.freeSlot()`, the nearest free slot on either side:
   - Slot 0 is home.
   - Slot 1 is the friend's tank (ch12). In ch28 it is replaced by the child's own tank.
   - Slots 2–4 are the neighbourhood (ch13).
   - Slot -1 is the garden and -2 the practice road (Part 2).
-  - Generations and endless tanks take the next free positive slot.
+  - Generations and endless tanks take the nearest free slot (never -1 or -2).
 - A house has a ground floor (y=104) and an upper floor (y=-18, built in ch7), each with three room slots:
   - Ground: kitchen (A), living room with the stairs (B), bedroom (C).
   - Upper: bathroom (A), closet (B), nursery (C).

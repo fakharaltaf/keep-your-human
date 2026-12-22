@@ -170,7 +170,7 @@ async function nextGeneration(st: Story, h: Human, t: Tank) {
   // grandparents
   for (const x of t.humans.filter((y) => y !== baby)) { x.s.stage = 'elder'; x.s.age += 40; }
   if (!t.find('rockingchair')) { const rc = t.addItem(ITEMS.rockingchair, -90, 0); rc.labelled = true; }
-  const slot = Math.max(4, ...g.tanks.map((tk) => tk.s.slot)) + 1;
+  const slot = g.freeSlot();
   const nt = g.addTank(newTank(slot, baby.name));
   nt.s.theme = (s.generation + 1) % 3;
   g.moveHuman(baby, nt, -62, 0);
@@ -192,7 +192,7 @@ async function newGeneration(st: Story) {
   const g = st.g, s = st.s;
   const kid = g.humans.find((x) => x.s.role === 'child' || x.s.role === 'gen');
   if (kid) { kid.s.role = 'gen'; kid.s.gen = s.generation; kid.s.stage = 'adult'; return; }
-  const slot = Math.max(4, ...g.tanks.map((tk) => tk.s.slot)) + 1;
+  const slot = g.freeSlot();
   const nt = g.addTank(newTank(slot, 'New'));
   furnish(st, nt, [], ['kibble', 'water']);
   g.spawnHuman({ id: `g${s.generation}`, name: pick(['Pim', 'Dot', 'Rolo']), look: randomLook(), stage: 'adult', age: 18, needs: EMPTY_NEEDS(), tank: slot, x: -60, floor: 0, traits: [], role: 'gen', outfit: 'basic', gen: s.generation });

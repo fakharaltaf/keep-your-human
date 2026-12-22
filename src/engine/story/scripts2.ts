@@ -19,8 +19,9 @@ import type { Script, Story } from './runner';
 import { ensure, furnish, placeOnBed } from './scripts1';
 import { bottleGame, coinGame, dogWalkGame, tubeGame } from '../minigames/baby';
 import { carGame } from '../minigames/car';
+import { drawingView } from '../../art/drawing';
 
-const svgBaby = `<svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Scanner image: a tiny human, waving"><rect width="200" height="140" rx="12" fill="#0b2a2a"/><g fill="none" stroke="#5cf2c8" stroke-width="2"><ellipse cx="100" cy="72" rx="70" ry="52" stroke-dasharray="4 4"/><circle cx="96" cy="60" r="16"/><path d="M96 76 q-14 10 -6 30 q10 8 22 -4 q6 -16 -6 -28"/><path d="M108 70 l18 -16 m0 0 l4 -6 m-4 6 l6 -3"/></g><text x="100" y="132" font-family="Fredoka" font-size="11" fill="#5cf2c8" text-anchor="middle">TINY HUMAN · WAVING</text></svg>`;
+const svgBaby = `<svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Scanner image: a tiny human, waving"><rect width="200" height="140" rx="12" fill="#0b2a2a"/><g stroke="#163f3f" stroke-width="1">${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${i * 16}" x2="200" y2="${i * 16}"/>`).join('')}</g><ellipse cx="100" cy="70" rx="72" ry="54" fill="#0f3a38" stroke="#5cf2c8" stroke-width="2" stroke-dasharray="5 4"/><g fill="#5cf2c8" fill-opacity=".18" stroke="#5cf2c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="84" cy="58" r="20"/><path d="M96 74 q18 2 22 18 q2 16 -16 18 q-20 2 -26 -10 q-4 -12 6 -22"/><path d="M110 82 q14 -10 18 -26"/><path d="M80 104 q-4 8 6 10"/></g><g fill="#5cf2c8"><circle cx="78" cy="55" r="2.2"/><circle cx="88" cy="55" r="2.2"/></g><path d="M79 64 q5 4 10 0" stroke="#5cf2c8" stroke-width="2" fill="none" stroke-linecap="round"/><g stroke="#f1b31c" stroke-width="2" stroke-linecap="round"><path d="M134 46 l6 -4"/><path d="M136 56 l8 0"/><path d="M128 40 l2 -7"/></g><text x="100" y="132" font-family="Fredoka" font-size="11" fill="#5cf2c8" text-anchor="middle">TINY HUMAN · WAVING</text></svg>`;
 const svgTeeth = `<svg viewBox="0 0 200 120" width="100%" role="img" aria-label="Scanner image: baby teeth with adult teeth waiting underneath"><rect width="200" height="120" rx="12" fill="#0b2a2a"/><g fill="#e9f6f2" stroke="#5cf2c8" stroke-width="1.5">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${42 + i * 20}" y="30" width="14" height="18" rx="4"/>`).join('')}</g><g fill="none" stroke="#f1b31c" stroke-width="1.5" stroke-dasharray="3 2">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${40 + i * 20}" y="58" width="18" height="24" rx="5"/>`).join('')}</g><text x="100" y="106" font-family="Fredoka" font-size="11" fill="#5cf2c8" text-anchor="middle">SECOND SET · WAITING</text></svg>`;
 
 const softIds = ['pillow', 'teddy', 'blanket'];
@@ -311,7 +312,13 @@ export const SCRIPTS2: Record<number, Script> = {
         t.showDrawing();
         st.g.cam.focus(t.x + 112, t.upstairs ? -95 : 30, 3.2);
         await wait(1.2);
-        if (!st.auto) await dialog({ title: `${kid.name} drew you`, body: ['A big green hand. The thing you gave most. Hearts for every bit of trust.'], buttons: [{ label: 'It stays on the wall', value: true, primary: true }] });
+        if (!st.auto) {
+          const pic = drawingView(d, 80, 60);
+          const cv = st.g.snapshot(pic);
+          pic.destroy({ children: true });
+          cv.style.cssText = 'width:100%;max-width:300px;display:block;margin:6px auto;transform:rotate(-2deg)';
+          await dialog({ title: `${kid.name} drew you`, body: [cv, 'A big green hand. The thing you gave most. Hearts for every bit of trust.'], buttons: [{ label: 'It stays on the wall', value: true, primary: true }] });
+        }
         st.g.focusTank(t);
         t.fx.label(112, -110, 'on the wall forever', C.orangeL);
       },

@@ -504,6 +504,15 @@ export class Game {
     }
   }
 
+  /** Render a display object to an HTML canvas (for showing art inside dialogs). */
+  snapshot(target: Container): HTMLCanvasElement {
+    const src = this.app.renderer.extract.canvas({ target, resolution: 3 }) as HTMLCanvasElement;
+    const out = document.createElement('canvas'); // pixi may reuse its canvas, so copy it
+    out.width = src.width; out.height = src.height;
+    out.getContext('2d')!.drawImage(src, 0, 0);
+    return out;
+  }
+
   /** Screen-space confetti for big moments. */
   confetti() {
     const g = new Graphics();

@@ -4,6 +4,8 @@ import { C } from '../../art/palette';
 import { sfx } from '../audio';
 import type { Game } from '../game';
 import { runMinigame } from './common';
+import { drawHuman } from '../../art/humanArt';
+import { CRAWL } from '../acts';
 import { clamp } from '../util';
 
 /** Chapter 16: tilt the bottle and hold the milk flow inside the band. Night feeds are sleepier. */
@@ -84,10 +86,10 @@ export function tubeGame(g: Game, auto = false) {
         anim += dt;
         babyX = Math.min(1, babyX + dt * 0.03);
         if (babyX >= 1) { babyX = 0.3; tip.text = 'Caught him! Keep going.'; sfx.squish(); }
-        crawl.clear();
-        const bx = m.cx - m.w / 2 + 30 + babyX * (m.w * 0.4);
-        crawl.circle(bx, startY + 10, 10 + Math.sin(anim * 8)).fill(C.skin).stroke({ width: 2.5, color: C.ink });
-        crawl.ellipse(bx - 14, startY + 18, 12, 7).fill(C.blueL).stroke({ width: 2.5, color: C.ink });
+        const bx = m.cx - m.w / 2 + 40 + babyX * (m.w * 0.36);
+        drawHuman(crawl, CRAWL(anim * 1.5), { eyes: 'open', mouth: 'o' }, { skin: C.skin, hair: C.brown, shirt: C.blueL, pants: C.blueL, shoe: C.blueL, hairStyle: 'tuft' }, { head: 1.6, outfit: 'sleepsuit' });
+        crawl.position.set(bx, startY + 22);
+        crawl.scale.set(1.5);
       },
     };
   }, { auto, bg: 'playroom' });

@@ -16,6 +16,7 @@ import { closePopover } from '../../ui/popover';
 import { C } from '../../art/palette';
 import type { Need } from '../state';
 import { music } from '../music';
+import { Graphics } from 'pixi.js';
 
 export const RESTART = Symbol('restart');
 
@@ -80,7 +81,7 @@ export class Story {
         await sc.setup?.(this, ch);
         music.setLayers(this.layers());
         g.focusTank(this.subject(ch).tank ?? this.home);
-        if (!this.auto) await chapterCard(ch.part === 2 && ch.age !== undefined ? `Age ${ch.age}` : `Chapter ${ch.id}`, ch.title);
+        if (!this.auto) await chapterCard(ch.part === 2 && ch.age !== undefined ? `Age ${ch.age} · chapter ${ch.id} of 28` : `Chapter ${ch.id} of 14`, ch.title);
         await this.say(ch.intro);
         g.storyPhase = 'puzzle';
         if (sc.play) await sc.play(this, ch);
@@ -117,7 +118,7 @@ export class Story {
     sfx.fanfare();
     g.confetti();
     h.tank?.fx.burst('heart', h.x, h.y - 40 * h.scale, 7, 8, 40);
-    h.tank?.fx.label(h.x, h.y - 66 * h.scale, 'Solved!', C.greenL);
+    setTimeout(() => h.tank?.fx.label(h.x, h.y - 92 * h.scale, 'Solved!', C.greenL), 350);
     await h.perform('happy');
     await wait(0.3);
   }
@@ -175,6 +176,21 @@ export class Story {
     const totalGiven = () => Object.values(this.s.given).reduce((a, b) => a + b, 0);
     const startGiven = totalGiven();
     let idle = 0, tappedClue = false;
+    if (this.s.chapter <= 2 && !this.auto) {
+      const ring = new Graphics();
+      tank.overlay.addChild(ring);
+      let k = 0;
+      const tick = () => {
+        if (tappedClue || ring.destroyed || g.storyPhase !== 'puzzle') { if (!ring.destroyed) ring.destroy(); return; }
+        k += 1 / 60;
+        ring.clear();
+        const r = 24 + Math.sin(k * 4) * 3;
+        ring.circle(subject.x, subject.y - 24 * subject.scale, r).stroke({ width: 3, color: C.yellow, alpha: 0.85 });
+        ring.circle(subject.x, subject.y - 24 * subject.scale, r + 5).stroke({ width: 1.5, color: C.ink, alpha: 0.5 });
+        requestAnimationFrame(tick);
+      };
+      setTimeout(tick, 2500);
+    }
     const hintIv = this.auto ? 0 : setInterval(() => {
       if (busy || g.modal) return;
       idle += 1;
@@ -221,6 +237,7 @@ export class Story {
           g.trust(add);
           this.s.given[id] = (this.s.given[id] ?? 0) + 1;
           g.tray.markUsed(id);
+          g.tray.progress(ch.need.length - pending.length, ch.need.length);
           if (o.nod) subject.say('✓');
           try {
             if (o.placeRight) await o.placeRight(def, x, y);

@@ -37,6 +37,15 @@ export class Tray {
   /** Hide the tray while a mini-game or cinematic has the screen. */
   hide(on: boolean) { this.el.classList.toggle('hidden', on || this.mode === 'hidden'); }
 
+  /** Small dots: how many parts of a multi-item solution are in place. */
+  progress(done: number, total: number) {
+    this.el.querySelector('.progress')?.remove();
+    if (total < 2) return;
+    const p = el('span', { class: 'progress', 'aria-label': `${done} of ${total} done` });
+    for (let i = 0; i < total; i++) p.append(el('i', { class: i < done ? 'on' : '' }));
+    this.el.append(p);
+  }
+
   markUsed(id: string) { this.el.querySelector(`[data-id="${id}"]`)?.classList.add('used'); }
 
   private button(id: string) {

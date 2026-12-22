@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite, Assets } from 'pixi.js';
 import { DAY, HUMAN, INPUT, PHYS, SLOT_X, STARE_SECONDS, TANK, TRUST, VIEW, WALK } from '../data/config';
 import { ITEMS, spriteOf, type ItemDef } from '../data/items';
+import { CHAPTERS } from '../data/chapters';
 import { drawRoom } from '../art/room';
 import { AlienFace } from '../art/face';
 import { C } from '../art/palette';
@@ -69,6 +70,7 @@ export class Game {
   private grain: TilingSprite;
   private vignette = new Sprite();
   private beams = new Graphics();
+  private dropGlow = new Graphics();
   private ptrs = new Map<number, Ptr>();
   private carry: Carry | null = null;
   private carryPtr = -1;
@@ -97,6 +99,7 @@ export class Game {
     this.grain = new TilingSprite({ texture: grainTexture(), width: 10, height: 10 });
     this.vignette.texture = vignetteTexture();
     this.world.addChildAt(this.beams, this.world.getChildIndex(this.roomDark));
+    this.world.addChild(this.dropGlow);
     this.beams.blendMode = 'add';
     app.stage.addChild(this.world, this.vignette, this.overlay, this.hand.view, this.grain);
     for (const t of this.state.tanks) this.addTank(t);
@@ -214,12 +217,23 @@ export class Game {
   // ---------- trust, manual ----------
 
   trust(delta: number) {
+    const before = this.state.trust;
     this.state.trust = clamp(this.state.trust + delta, 0, 100);
+    this.hud.trustPop(this.state.trust - before);
+    if (this.state.trust > before) sfx.ding();
     this.save();
   }
 
   addFact(key: string) { if (!this.state.manual.facts.includes(key)) { this.state.manual.facts.push(key); this.manualNew = true; } this.save(); }
-  addMistake(key: string) { if (!this.state.manual.mistakes.includes(key)) { this.state.manual.mistakes.push(key); this.manualNew = true; } this.save(); }
+  addMistake(key: string) {
+    if (!this.state.manual.mistakes.includes(key)) {
+      this.state.manual.mistakes.push(key);
+      this.manualNew = true;
+      const total = CHAPTERS.reduce((n, c) => n + Object.keys(c.wrong).length, 0);
+      this.hud.toast(`Mistake collected · ${this.state.manual.mistakes.filter((m) => /^\d+:/.test(m)).length} / ${total}`, 'book');
+    }
+    this.save();
+  }
   unlock(...ids: string[]) { for (const id of ids) if (!this.state.unlocked.includes(id)) this.state.unlocked.push(id); }
 
   // ---------- items ----------
@@ -312,6 +326,7 @@ export class Game {
   }
 
   private release() {
+    this.dropGlow.clear();
     const c = this.carry!;
     this.carry = null; this.carryPtr = -1;
     this.hand.holding = false;
@@ -573,6 +588,10 @@ export class Game {
       else {
         const it = this.carry.item;
         it.x = tip.x; it.y = tip.y + (it.def.roll ? it.def.h / 2 : it.def.h);
+        // glow the tank the item would land in
+        const over = this.tankAt(it.x);
+        this.dropGlow.clear();
+        if (over && it.y > TANK.top - 260) this.dropGlow.roundRect(over.x + TANK.left - 8, TANK.top - 8, TANK.right - TANK.left + 16, TANK.frontY + TANK.baseH - TANK.top + 16, 10).stroke({ width: 6, color: C.yellow, alpha: 0.5 + 0.3 * Math.sin(this.now * 8) });
         it.sprite.position.set(it.x, it.y);
         it.sprite.rotation += (clamp(-vx * 0.0006, -0.5, 0.5) - it.sprite.rotation) * 0.2;
       }

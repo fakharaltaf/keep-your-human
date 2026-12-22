@@ -36,6 +36,23 @@ export class Hud {
     this.btn.week.querySelector('span')!.textContent = '1 week';
   }
 
+  /** Float "+10" / "-4" off the Trust heart, so every change is noticed. */
+  trustPop(delta: number) {
+    if (!delta) return;
+    const f = el('div', { class: `trust-pop ${delta > 0 ? 'up' : 'down'}`, text: `${delta > 0 ? '+' : '−'}${Math.abs(Math.round(delta))} ♥`, 'aria-hidden': 'true' });
+    this.trust.append(f);
+    this.trust.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 380 });
+    setTimeout(() => f.remove(), 1300);
+  }
+
+  /** A short toast above the tray. */
+  toast(text: string, icon?: string) {
+    const t = el('div', { class: 'toast panel', role: 'status' }, icon ? sprite(icon) : null, el('span', { text }));
+    document.getElementById('ui')!.append(t);
+    setTimeout(() => t.classList.add('out'), 2200);
+    setTimeout(() => t.remove(), 2700);
+  }
+
   hidden(on: boolean) { this.root.style.display = on ? 'none' : ''; }
 
   update(i: HudInfo) {

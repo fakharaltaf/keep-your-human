@@ -651,12 +651,17 @@ export class Game {
   }
   hideFace() { this.face.target = 0; this.faceT = 0; }
 
+  /** Set before a debug jump or reset reload, so the page-hide save does not overwrite the new save. */
+  suppressSave = false;
+
   save() {
+    if (this.suppressSave) return;
     for (const t of this.tanks) t.sync();
     writeSave(this.state);
   }
 
   resetSave() {
+    this.suppressSave = true;
     writeSave(newSave());
     location.reload();
   }

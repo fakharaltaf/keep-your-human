@@ -44,7 +44,7 @@ game.actions = {
   settings: async () => { if (await openSettings()) game.resetSave(); },
   shop: () => void openShop(story),
   part2: () => {},
-  debug: () => void openDebug((n) => { writeSave(prepareState(game.state, n)); location.reload(); }, () => story.solveNow?.()),
+  debug: () => void openDebug((n) => { game.suppressSave = true; writeSave(prepareState(game.state, n)); location.reload(); }, () => story.solveNow?.()),
 };
 
 // Power system (Part 2): parents run treadmill shifts that light the alien's room and earn Stars.
@@ -73,7 +73,7 @@ if (params.has('debug') || import.meta.env.DEV) {
   const problems = validateData((n) => !probe || reaction(probe, n).name === n || ['shrug'].includes(n));
   for (const p of problems) console.error(`[data] ${p}`);
 }
-if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { __art: { PIXI: await import('pixi.js'), art: await import('./art/humanArt'), acts: await import('./engine/acts') }, game, story, debugJump: (n: number) => { writeSave(prepareState(game.state, n)); location.reload(); } });
+if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { __art: { PIXI: await import('pixi.js'), art: await import('./art/humanArt'), acts: await import('./engine/acts') }, game, story, debugJump: (n: number) => { game.suppressSave = true; writeSave(prepareState(game.state, n)); location.reload(); } });
 await wait(0.1);
 music.setLayers(Math.min(6, 1 + game.home.s.rooms.length));
 void story.run();

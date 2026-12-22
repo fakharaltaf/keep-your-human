@@ -10,7 +10,7 @@ export async function openManual(s: Save) {
   const tabs = el('div', { class: 'tabs', role: 'tablist' });
   const pages: [string, () => Node][] = [
     ['Facts', () => cards(s.manual.facts.filter((f) => !f.startsWith('hint:')).map((f) => factEntry(f)), 'No facts yet. Watch your human.')],
-    ['Mistakes', () => cards(allMistakes().map((m) => s.manual.mistakes.includes(m.key) ? card(m.sprite, m.title, m.line, 'mistake') : card('question', '???', 'Not found yet. Try a wrong answer.', 'locked')), '')],
+    ['Mistakes', () => mistakesPage(s)],
   ];
   if (s.part2Unlocked) pages.push(['Growing Up', () => growing(s)]);
   const show = (i: number) => {
@@ -34,6 +34,22 @@ export const EXTRA_FACTS: Record<string, [string, string, string]> = {
   power: ['powerbox', 'The power box', 'Humans make more of you when the box is off. They called it "family time".'],
   endless: ['star', 'Endless care', 'Happy humans earn Stars. Unhappy humans earn a talking-to.'],
 };
+
+/** Found gags as cards; unfound ones as small tiles, grouped by chapter. */
+function mistakesPage(s: Save) {
+  const list = allMistakes();
+  const byCh = new Map<number, typeof list>();
+  for (const m of list) { const c = Number(m.key.split(':')[0]); if (!byCh.has(c)) byCh.set(c, []); byCh.get(c)!.push(m); }
+  const wrap = el('div', { class: 'cards' });
+  for (const [c, ms] of byCh) {
+    const found = ms.filter((m) => s.manual.mistakes.includes(m.key));
+    const ch = CHAPTERS.find((x) => x.id === c);
+    const row = el('div', { class: 'mrow' }, el('b', { text: `${c}. ${ch?.title ?? ''}` }), el('span', { class: 'tiles' }, ...ms.map((m) => el('span', { class: `tile ${s.manual.mistakes.includes(m.key) ? 'got' : ''}`, title: s.manual.mistakes.includes(m.key) ? m.title : 'not found yet' }, s.manual.mistakes.includes(m.key) ? sprite(m.sprite) : '?'))));
+    wrap.append(row);
+    for (const m of found) wrap.append(card(m.sprite, m.title, m.line, 'mistake'));
+  }
+  return wrap;
+}
 
 function allMistakes() {
   return CHAPTERS.flatMap((c) => Object.entries(c.wrong).map(([id, w]) => ({ key: `${c.id}:${id}`, sprite: w.sprite ?? id, title: `Ch ${c.id}: ${w.label ?? id}`, line: w.line })));

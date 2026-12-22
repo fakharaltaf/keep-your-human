@@ -11,7 +11,8 @@ export function openScanner(humans: Human[], introduced: Need[], independence?: 
   if (extra) body.push(extra);
   for (const h of humans) {
     body.push(el('div', { class: 'who', text: `${h.name} · ${h.stage.label}${h.s.stage !== 'adult' && h.s.stage !== 'elder' ? `, age ${h.s.age}` : ''}${h.s.traits.length ? ` · ${h.s.traits.join(', ')}` : ''}` }));
-    const list = [...introduced, 'health' as Need, ...(h.s.stage === 'baby' || h.s.stage === 'toddler' ? ['safety' as Need] : [])].filter((v, i, a) => a.indexOf(v) === i);
+    const small = h.s.stage === 'baby' || h.s.stage === 'toddler';
+    const list = [...introduced, 'health' as Need, ...(small ? ['safety' as Need] : [])].filter((v, i, a) => a.indexOf(v) === i && (v !== 'safety' || small));
     for (const k of list) {
       const raw = h.s.needs[k];
       const v = k === 'warmth' ? Math.round(100 - Math.abs(raw - 50) * 2) : Math.round(raw);

@@ -133,3 +133,18 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: 
 .chapter-card span { display: block; font-weight: 700; font-size: 2.6em; line-height: 1; color: #fcea2b; -webkit-text-stroke: 2px #000; text-shadow: 0 5px 0 #000; white-space: nowrap; }
 .chapter-card.out { transition: opacity .4s, transform .4s; opacity: 0; transform: translate(-50%, -60%) rotate(-4deg) scale(.9); }
 @keyframes cardIn { from { transform: translate(-50%, -50%) rotate(-4deg) scale(.3); opacity: 0; } }
+
+/* scrapbook look */
+.cards .card:nth-child(odd) { transform: rotate(-0.8deg); }
+.cards .card:nth-child(even) { transform: rotate(0.7deg); }
+.card::before { content: ''; position: absolute; top: -7px; left: 50%; width: 46px; height: 14px; margin-left: -23px; background: rgba(241,179,28,.55); border: 1px solid rgba(0,0,0,.2); transform: rotate(-3deg); }
+.mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px; border-bottom: 2px dashed rgba(0,0,0,.15); }
+.mrow b { font-size: .85em; }
+.tiles { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.tile { width: 30px; height: 30px; border: 2px solid #000; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; background: #eee; color: #888; }
+.tile.got { background: #ffeceb; }
+.tile img { width: 22px; height: 22px; }
+.mrow::before { display: none; }
+/* shop rows */
+.card.shop { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-left: 52px; }
+.card.shop .btn { min-width: 70px; }

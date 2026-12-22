@@ -139,7 +139,7 @@ export async function openShop(st: Story) {
       const owned = e.kind !== 'tank' && s.owned.includes(e.id);
       const b = button(owned ? 'Owned' : `${e.price} ★`, () => buy(e.id), 'btn');
       if (owned || s.stars < e.price) (b as HTMLButtonElement).disabled = true;
-      list.append(el('div', { class: 'card' }, sprite(e.sprite), el('b', { text: e.kind }), el('span', { text: e.label }), b));
+      list.append(el('div', { class: 'card shop' }, sprite(e.sprite), el('div', {}, el('b', { text: e.kind }), el('span', { text: e.label })), b));
     }
   };
   const buy = async (id: string) => {

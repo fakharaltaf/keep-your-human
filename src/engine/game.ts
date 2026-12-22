@@ -67,6 +67,8 @@ export class Game {
   private tankLayer = new Container();
   private carryLayer = new Container();
   private grain: TilingSprite;
+  private vignette = new Sprite();
+  private beams = new Graphics();
   private ptrs = new Map<number, Ptr>();
   private carry: Carry | null = null;
   private carryPtr = -1;
@@ -93,11 +95,14 @@ export class Game {
     this.tray = new Tray((id, e) => this.beginCarryNew(ITEMS[id], e), (id) => this.placeFromTray(ITEMS[id]));
     this.world.addChild(this.room, this.roomExtras, this.roomDark, this.face.view, this.tankLayer, this.carryLayer, this.fx.layer);
     this.grain = new TilingSprite({ texture: grainTexture(), width: 10, height: 10 });
-    app.stage.addChild(this.world, this.overlay, this.hand.view, this.grain);
+    this.vignette.texture = vignetteTexture();
+    this.world.addChildAt(this.beams, this.world.getChildIndex(this.roomDark));
+    this.beams.blendMode = 'add';
+    app.stage.addChild(this.world, this.vignette, this.overlay, this.hand.view, this.grain);
     for (const t of this.state.tanks) this.addTank(t);
     for (const h of this.state.humans) this.spawnHuman(h);
     this.bindInput();
-    const resize = () => { this.cam.resize(app.screen.width, app.screen.height); this.grain.width = app.screen.width; this.grain.height = app.screen.height; };
+    const resize = () => { this.cam.resize(app.screen.width, app.screen.height); this.grain.width = app.screen.width; this.grain.height = app.screen.height; this.vignette.width = app.screen.width; this.vignette.height = app.screen.height; };
     app.renderer.on('resize', resize);
     resize();
     addEventListener('pagehide', () => this.save());
@@ -576,6 +581,13 @@ export class Game {
     this.fx.update(dt);
     this.face.update(dt);
     this.updateStare(dt);
+    // soft daylight beams from the window, fading at night
+    this.beams.clear();
+    const day = 1 - nk;
+    if (day > 0.05) for (const [x0, w0] of [[-110, 40], [-20, 26], [60, 46]] as const) {
+      const sway = Math.sin(this.now * 0.3 + x0) * 6;
+      this.beams.poly([x0 + sway, -330, x0 + w0 + sway, -330, x0 + w0 + 170, 140, x0 + 120, 140]).fill({ color: 0xfff4c2, alpha: 0.05 * day });
+    }
     this.roomDark.clear();
     const dim = Math.min(0.62, nk * 0.45 + (1 - this.roomLight) * 0.35);
     if (dim > 0.01) this.roomDark.rect(-3000, -900, 6000, 1800).fill({ color: 0x120a35, alpha: dim });
@@ -635,6 +647,18 @@ export class Game {
 
   get trustRight() { return TRUST; }
   get slotX() { return SLOT_X; }
+}
+
+function vignetteTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const gr = ctx.createRadialGradient(128, 128, 70, 128, 128, 182);
+  gr.addColorStop(0, 'rgba(20,8,45,0)');
+  gr.addColorStop(1, 'rgba(20,8,45,0.38)');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 256, 256);
+  return Texture.from(c);
 }
 
 function grainTexture() {

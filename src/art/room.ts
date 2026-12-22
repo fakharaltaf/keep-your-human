@@ -96,6 +96,24 @@ export function drawRoom(): Container {
   g.roundRect(-880, 390, 380, 70, 30).fill(C.purpleL).stroke({ width: LINE, color: C.ink });
   g.ellipse(-820, 395, 60, 30).fill(C.white).stroke({ width: LINE, color: C.ink });
 
+  // lava lamp on the shelf's right, an alien plant with an eye on the left
+  g.roundRect(250, 104, 34, 8, 3).fill(C.grayD).stroke({ width: LINE, color: C.ink });
+  g.poly([256, 104, 278, 104, 286, 40, 248, 40]).fill(0x9b5de5).stroke({ width: LINE, color: C.ink, join: 'round' });
+  g.circle(262, 84, 7).fill(C.orangeL); g.circle(272, 60, 9).fill(C.orangeL); g.circle(260, 50, 4).fill(C.orangeL);
+  g.roundRect(244, 30, 46, 12, 5).fill(C.grayD).stroke({ width: LINE, color: C.ink });
+  g.roundRect(-290, 100, 46, 40, 8).fill(C.redL).stroke({ width: LINE, color: C.ink });
+  for (const [dx, h0, c] of [[-18, 60, C.green], [0, 80, C.greenL], [16, 54, C.green]] as const) {
+    g.moveTo(-267 + dx * 0.4, 100).quadraticCurveTo(-267 + dx, 100 - h0 * 0.6, -267 + dx * 1.6, 100 - h0).stroke({ width: 9 + LINE * 2, color: C.ink, cap: 'round' });
+    g.moveTo(-267 + dx * 0.4, 100).quadraticCurveTo(-267 + dx, 100 - h0 * 0.6, -267 + dx * 1.6, 100 - h0).stroke({ width: 9, color: c, cap: 'round' });
+  }
+  g.circle(-267, 14, 13).fill(C.white).stroke({ width: LINE, color: C.ink });
+  g.circle(-264, 16, 6).fill(C.ink);
+  // books with alien lettering on the dresser
+  for (const [i, c] of [C.blue, C.mustard, C.redL, C.purpleL].entries()) {
+    g.roundRect(60 + i * 22, 190 - (i % 2) * 8, 20, 60 + (i % 2) * 8, 3).fill(c).stroke({ width: LINE, color: C.ink });
+    g.circle(70 + i * 22, 214 - (i % 2) * 8, 4).stroke({ width: 2, color: C.ink });
+  }
+
   // round alien rug and a toy ship on the right
   g.ellipse(560, 650, 260, 50).fill(C.mustard).stroke({ width: LINE, color: C.ink });
   g.roundRect(420, -300, 220, 280, 110).fill(C.tealD).stroke({ width: LINE, color: C.ink });

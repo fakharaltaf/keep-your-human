@@ -9,7 +9,7 @@ export async function openManual(s: Save) {
   const body = el('div');
   const tabs = el('div', { class: 'tabs', role: 'tablist' });
   const pages: [string, () => Node][] = [
-    ['Facts', () => cards(s.manual.facts.map((f) => factEntry(f)), 'No facts yet. Watch your human.')],
+    ['Facts', () => cards(s.manual.facts.filter((f) => !f.startsWith('hint:')).map((f) => factEntry(f)), 'No facts yet. Watch your human.')],
     ['Mistakes', () => cards(allMistakes().map((m) => s.manual.mistakes.includes(m.key) ? card(m.sprite, m.title, m.line, 'mistake') : card('question', '???', 'Not found yet. Try a wrong answer.', 'locked')), '')],
   ];
   if (s.part2Unlocked) pages.push(['Growing Up', () => growing(s)]);
@@ -20,7 +20,7 @@ export async function openManual(s: Save) {
   pages.forEach(([name], i) => { const t = el('button', { class: 'tab', role: 'tab', type: 'button', text: name }); t.addEventListener('click', () => show(i)); tabs.append(t); });
   const found = s.manual.mistakes.length, total = allMistakes().length;
   show(0);
-  await dialog({ title: 'Human Care Manual', body: [el('p', { text: `${s.manual.facts.length} facts · ${found} of ${total} mistakes found` }), tabs, body], buttons: [{ label: 'Close', value: 0 }] });
+  await dialog({ title: 'Human Care Manual', body: [el('p', { text: `${s.manual.facts.filter((f) => !f.startsWith('hint:')).length} facts · ${found} of ${total} mistakes found` }), tabs, body], buttons: [{ label: 'Close', value: 0 }] });
 }
 
 function factEntry(key: string) {

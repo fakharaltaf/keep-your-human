@@ -324,7 +324,7 @@ export class Game {
     if (!t || !inside) {
       if (c.from) { this.fx.poof(it.x, it.y - it.def.h / 2); sfx.poof(); this.discard(it); this.hooks.dragOut?.(it, c.from); this.save(); }
       else if (it.def.action && t) void this.deliver(t, it.def, it.x - t.x, it.y, it);
-      else { this.fx.poof(it.x, it.y - it.def.h / 2); this.discard(it); }
+      else { this.fx.poof(it.x, it.y - it.def.h / 2); this.discard(it); if (this.storyPhase === 'puzzle') this.narrator.flash('Drop it inside the tank.'); }
       return;
     }
     const lx = it.x - t.x;
@@ -597,7 +597,7 @@ export class Game {
   stareEnabled = true;
   private updateStare(dt: number) {
     if (this.faceT > 0) { this.faceT -= dt; if (this.faceT <= 0) this.face.target = 0; }
-    if (!this.stareEnabled || this.storyPhase === 'cinema' || this.modal || !this.cam.zoomedIn || this.carry) { this.stareT = 0; return; }
+    if (!this.stareEnabled || !this.state.introduced.includes('privacy') || this.storyPhase === 'cinema' || this.modal || !this.cam.zoomedIn || this.carry) { this.stareT = 0; return; }
     const t = this.activeTank;
     const h = t.humans.find((hh) => Math.abs(t.x + hh.x - this.cam.x) < 60 && Math.abs(hh.y - this.cam.y) < 90);
     if (!h) { this.stareT = 0; return; }

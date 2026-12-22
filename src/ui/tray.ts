@@ -20,6 +20,20 @@ export class Tray {
     for (const id of ids) this.el.append(this.button(id));
   }
 
+  /** Wiggle the tray and send a ghost item gliding up into the tank. */
+  nudge() {
+    const btns = [...this.el.querySelectorAll('button')] as HTMLElement[];
+    btns.forEach((b, i) => b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 420, delay: i * 70 }));
+    const first = btns[0]?.querySelector('img');
+    if (!first) return;
+    const r = first.getBoundingClientRect();
+    const ghost = first.cloneNode() as HTMLImageElement;
+    ghost.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none;z-index:7;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))`;
+    document.body.append(ghost);
+    const dx = innerWidth / 2 - r.left - r.width / 2, dy = innerHeight * 0.42 - r.top;
+    ghost.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0.9 }, { transform: `translate(${dx * 0.5}px,${dy * 0.7}px) scale(1.2)`, opacity: 0.9, offset: 0.6 }, { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 0 }], { duration: 1400, easing: 'ease-in-out' }).onfinish = () => ghost.remove();
+  }
+
   markUsed(id: string) { this.el.querySelector(`[data-id="${id}"]`)?.classList.add('used'); }
 
   private button(id: string) {

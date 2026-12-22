@@ -141,6 +141,7 @@ export class Story {
     this.setFreeTray();
     g.weekAllowed = allowWeek;
     if (this.auto) { g.weekAllowed = false; await g.skipWeek((k) => sc.week?.(this, k)); return; }
+    if (!this.s.manual.facts.includes('hint:free')) { this.s.manual.facts.push('hint:free'); void this.say(['Free time. Play with him, give him toys, or just watch.', 'Press "1 week" at the top when you want the story to move on.']); }
     const stop = this.s.endless ? (await import('../endless')).startEndless(this) : null;
     await new Promise<void>((res) => { g.onWeek = res; });
     stop?.();
@@ -152,7 +153,7 @@ export class Story {
 
   setFreeTray() {
     const ids = [...new Set([...TOYBOX, ...this.s.unlocked, ...this.s.owned.filter((i) => ITEMS[i])])].filter((id) => ITEMS[id] && !ITEMS[id].action && !['friend', 'walls', 'lock', 'door'].includes(id));
-    this.g.tray.set('free', ids, 'Your things');
+    this.g.tray.set('free', ids, 'Toys');
   }
 
   // ---------- the puzzle ----------
@@ -167,7 +168,18 @@ export class Story {
     let wrongs = 0, clue = 0, gained = 0, busy = false, hinted = 0;
     if (!o.noSymptom && ch.symptom) { subject.setSymptom(ch.symptom, o.near); if (ch.who === 'pair') for (const h of others) h.setSymptom(ch.symptom, o.near); }
     g.focusHuman(subject, 1.45);
-    g.tray.set('puzzle', shuffle(ch.tray), o.nod ? 'You know this one' : 'Try');
+    g.tray.set('puzzle', shuffle(ch.tray), o.nod ? 'You know this one' : 'Give');
+    // gentle hints for new players: nudge the tray, then suggest tapping him for clues
+    const totalGiven = () => Object.values(this.s.given).reduce((a, b) => a + b, 0);
+    const startGiven = totalGiven();
+    let idle = 0, tappedClue = false;
+    const hintIv = this.auto ? 0 : setInterval(() => {
+      if (busy || g.modal) return;
+      idle += 1;
+      const acted = totalGiven() > startGiven;
+      if (!acted && this.s.chapter <= 3 && idle % 8 === 6) { g.tray.nudge(); if (idle < 10) void this.say('Drag something from the tray into the tank.'); }
+      if (acted && !tappedClue && wrongs > 0 && idle === 10 && clue === 0) void this.say('Not sure? Tap him to look closer.');
+    }, 1000);
 
     let fail: (e: unknown) => void = () => {};
     const done = new Promise<void>((resolve, reject) => {
@@ -182,15 +194,18 @@ export class Story {
 
       g.hooks.tapHuman = (h) => {
         if (h !== subject && !others.includes(h)) return false;
+        tappedClue = true; idle = 0;
         if (!h.hasSymptom || busy) return false;
         g.focusHuman(h, 2.2);
         const text = ch.clues[clue] ?? GENERIC.clueDone;
         clue++;
-        void this.think(text);
+        const myClue = clue;
+        void this.think(text).then(() => { if (clue === myClue && g.storyPhase === 'puzzle') g.focusHuman(h, 1.45); });
         return true;
       };
 
       g.hooks.drop = async (t, def, x, y) => {
+        idle = 0;
         if (o.onDrop && (await o.onDrop(def, x, y))) return true;
         if (busy) { g.narrator.flash(GENERIC.busy); while (busy) await wait(0.2); }
         if (t !== tank && !def.action) { tank === this.home ? null : null; }
@@ -248,6 +263,7 @@ export class Story {
     }
     try { await done; }
     finally {
+      clearInterval(hintIv);
       this.solveNow = null;
       subject.setSymptom(null);
       for (const h of others) h.setSymptom(null);

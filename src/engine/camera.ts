@@ -22,7 +22,7 @@ export class Camera {
     this.clamp();
   }
 
-  get zoomedIn() { return this.tz > this.base * 1.4; }
+  get zoomedIn() { return this.tz > this.base * 1.9; }
 
   zoomAt(sx: number, sy: number, factor: number) {
     const wx = this.tx + (sx - this.sw / 2) / this.tz;

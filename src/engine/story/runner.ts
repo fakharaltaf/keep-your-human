@@ -169,6 +169,7 @@ export class Story {
     let wrongs = 0, clue = 0, gained = 0, busy = false, hinted = 0;
     if (!o.noSymptom && ch.symptom) { subject.setSymptom(ch.symptom, o.near); if (ch.who === 'pair') for (const h of others) h.setSymptom(ch.symptom, o.near); }
     g.focusHuman(subject, 1.45);
+    setTimeout(() => { if (g.storyPhase === 'puzzle') g.focusHuman(subject, 1.45); }, 400); // after the symptom has moved him
     g.tray.set('puzzle', shuffle(ch.tray), o.nod ? 'You know this one' : 'Give');
     // gentle hints for new players: nudge the tray, then suggest tapping him for clues
     const totalGiven = () => Object.values(this.s.given).reduce((a, b) => a + b, 0);

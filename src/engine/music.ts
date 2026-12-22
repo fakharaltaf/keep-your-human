@@ -5,6 +5,14 @@ import { audioCtx, musicBus } from './audio';
 // returns to the first melody alone.
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 const MELODY = [5, -1, 7, 6, 5, -1, 3, -1, 4, -1, 5, 4, 2, -1, 0, -1, 5, -1, 7, 8, 9, -1, 7, -1, 6, 5, 4, -1, 5, -1, -1, -1];
+// four sections: theme, answer, bridge, quiet
+const SECTIONS = [
+  MELODY,
+  [5, -1, 7, 6, 5, -1, 3, -1, 4, -1, 5, 4, 2, -1, 0, -1, 2, -1, 3, 4, 5, -1, 4, -1, 2, 1, 0, -1, 0, -1, -1, -1],
+  [7, -1, -1, 8, 9, -1, 8, 7, 6, -1, -1, 7, 8, -1, 7, 6, 5, -1, -1, 6, 7, -1, 6, 5, 4, -1, 3, -1, 4, -1, -1, -1],
+  [5, -1, -1, -1, 4, -1, -1, -1, 3, -1, -1, -1, 2, -1, 4, -1, 5, -1, -1, -1, 7, -1, -1, -1, 5, -1, -1, -1, -1, -1, -1, -1],
+];
+const SECTION_CHORDS = [[0, 1, 2, 3], [0, 1, 2, 0], [2, 3, 1, 3], [0, 2, 0, 0]];
 const COUNTER = [0, -1, -1, 2, -1, -1, 4, -1, 3, -1, -1, 1, -1, -1, 2, -1];
 const BASS = [0, 0, 5, 5, 3, 3, 4, 4];
 const CHORDS = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]];
@@ -40,16 +48,40 @@ class Music {
     }
   }
 
-  private note(freq: number, t: number, dur: number, type: OscillatorType, vol: number) {
+  private reverb: ConvolverNode | null = null;
+  private bus(): AudioNode {
+    const ctx = audioCtx()!;
+    if (!this.reverb) {
+      // a short generated room reverb, mixed in quietly
+      const len = Math.floor(ctx.sampleRate * 1.6);
+      const imp = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      this.reverb = ctx.createConvolver();
+      this.reverb.buffer = imp;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.28;
+      this.reverb.connect(wet).connect(musicBus());
+    }
+    return this.reverb;
+  }
+
+  private note(freq: number, t: number, dur: number, type: OscillatorType, vol: number, vibrato = false) {
     const ctx = audioCtx()!;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
     o.frequency.value = freq;
+    if (vibrato) {
+      const lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 5.2; depth.gain.value = freq * 0.006;
+      lfo.connect(depth).connect(o.frequency);
+      lfo.start(t); lfo.stop(t + dur + 0.05);
+    }
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(musicBus());
+    g.connect(this.bus());
     o.start(t);
     o.stop(t + dur + 0.05);
   }
@@ -71,14 +103,23 @@ class Music {
     s.start(t);
   }
 
+  private bigStep = 0;
+
   private play(step: number, t: number) {
     const root = 261.63;
     const f = (deg: number, oct = 0) => root * Math.pow(2, (SCALE[((deg % SCALE.length) + SCALE.length) % SCALE.length] + 12 * oct) / 12);
-    const bar = Math.floor(step / 8) % 4;
+    if (step === 0) this.bigStep = (this.bigStep + 1) % 4;
+    const sec = this.mode === 'final' ? 0 : this.bigStep;
+    const bar = SECTION_CHORDS[sec][Math.floor(step / 8) % 4];
     const m = this.mode;
     const L = m === 'final' || m === 'baby' || m === 'quiet' ? 1 : m === 'teen' ? 6 : this.layers;
-    const mel = MELODY[step];
-    if (mel >= 0) this.note(f(mel, 1), t, m === 'baby' ? 0.9 : 0.45, m === 'baby' ? 'sine' : 'triangle', m === 'quiet' ? 0.06 : 0.12);
+    const mel = SECTIONS[sec][step];
+    if (step % 2 === 1) t += 0.035; // a little swing
+    if (mel >= 0) {
+      const box = m === 'baby' || m === 'final';
+      this.note(f(mel, 1), t, box ? 0.9 : 0.45, box ? 'sine' : 'triangle', m === 'quiet' ? 0.06 : 0.12, !box);
+      if (box) this.note(f(mel, 2), t, 0.5, 'sine', 0.035); // bell overtone
+    }
     if (L >= 2 && step % 4 === 0) this.note(f(BASS[(step / 4) | 0 % 8], -1), t, 0.5, 'triangle', 0.16);
     if (L >= 3 && step % 8 === 0) for (const n of CHORDS[bar]) this.note(root * Math.pow(2, n / 12), t, 1.6, 'sine', 0.035);
     if (L >= 4 && step % 2 === 1) this.noise(t, 0.04, 0.05, 6000);

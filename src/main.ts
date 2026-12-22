@@ -73,7 +73,7 @@ if (params.has('debug') || import.meta.env.DEV) {
   const problems = validateData((n) => !probe || reaction(probe, n).name === n || ['shrug'].includes(n));
   for (const p of problems) console.error(`[data] ${p}`);
 }
-if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { game, story, debugJump: (n: number) => { writeSave(prepareState(game.state, n)); location.reload(); } });
+if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { __art: { PIXI: await import('pixi.js'), art: await import('./art/humanArt'), acts: await import('./engine/acts') }, game, story, debugJump: (n: number) => { writeSave(prepareState(game.state, n)); location.reload(); } });
 await wait(0.1);
 music.setLayers(Math.min(6, 1 + game.home.s.rooms.length));
 void story.run();

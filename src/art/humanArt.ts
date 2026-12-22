@@ -14,7 +14,7 @@ export const pose = (o: Partial<Pose> = {}): Pose => ({
 
 export const DEFAULT_LOOK: Look = { skin: C.skin, hair: C.brown, shirt: C.redL, pants: C.blueD, shoe: C.grayD, hairStyle: 'short' };
 
-const OUT = 1.25;
+const OUT = 1.35;
 const K = C.ink;
 const LEG = 9.5, ARM_U = 7.5, ARM_L = 7;
 
@@ -36,11 +36,11 @@ function limb(g: Graphics, x: number, y: number, l: Limb, len0: number, len1: nu
   const kx = x + Math.sin(l[0]) * len0, ky = y + Math.cos(l[0]) * len0;
   const ex = kx + Math.sin(l[0] + l[1]) * len1, ey = ky + Math.cos(l[0] + l[1]) * len1;
   g.moveTo(x, y).lineTo(kx, ky).lineTo(ex, ey).stroke({ width: w + OUT * 2, color: K, cap: 'round', join: 'round' });
-  if (foot !== null) g.moveTo(ex - 0.6, ey).lineTo(ex + 2.8, ey).stroke({ width: 3.4 + OUT * 2, color: K, cap: 'round' });
+  if (foot !== null) g.moveTo(ex - 0.8, ey - 0.3).lineTo(ex + 3.6, ey - 0.3).stroke({ width: 4 + OUT * 2, color: K, cap: 'round' });
   g.moveTo(x, y).lineTo(kx, ky).stroke({ width: w, color: c0, cap: 'round' });
   g.moveTo(kx, ky).lineTo(ex, ey).stroke({ width: w, color: c1, cap: 'round' });
-  if (foot !== null) g.moveTo(ex - 0.6, ey).lineTo(ex + 2.8, ey).stroke({ width: 3.4, color: foot, cap: 'round' });
-  else g.circle(ex, ey, 1.9).fill(skin).stroke({ width: OUT, color: K });
+  if (foot !== null) { g.moveTo(ex - 0.8, ey - 0.3).lineTo(ex + 3.6, ey - 0.3).stroke({ width: 4, color: foot, cap: 'round' }); g.moveTo(ex + 0.2, ey - 1.2).lineTo(ex + 2.6, ey - 1.2).stroke({ width: 0.9, color: 0xffffff, alpha: 0.35, cap: 'round' }); }
+  else g.circle(ex, ey, 2.2).fill(skin).stroke({ width: OUT, color: K });
   return { ex, ey };
 }
 
@@ -94,18 +94,25 @@ export function drawHuman(g: Graphics, p: Pose, f: Face, look: Look, x: Extras =
   const hipY = -18 + p.crouch + p.hop;
   const sx = Math.sin(p.lean) * 15, sy = hipY - Math.cos(p.lean) * 15;
   const shY = sy + 1.8;
-  const R = 6.8 * x.head;
+  const R = 7.3 * x.head;
   const hx = sx + Math.sin(p.lean * 1.2) * (7.5 + (R - 6.8) * 0.8), hy = sy - Math.cos(p.lean) * (7.5 + (R - 6.8) * 0.8);
 
   if (x.blanketCape) g.moveTo(sx - 4, sy).quadraticCurveTo(-12, hipY, -7, 0).lineTo(4, 0).quadraticCurveTo(6, hipY, sx + 4, sy).fill(C.purple).stroke({ width: OUT, color: K, join: 'round' });
   hair(g, hx, hy, R, p.head, look, true);
   if (o === 'hoodie') g.circle(hx - R * 0.55, hy + R * 0.45, R * 0.75).fill(shirt).stroke({ width: OUT, color: K });
 
-  limb(g, sx - 0.6, shY, p.aL, ARM_U, ARM_L, 3.6, shirt, sleeveLower, null, skin);
-  limb(g, -0.6, hipY, p.lL, LEG, LEG, 4.6, pantsUpper, pantsLower, shoe, skin);
+  const dk = (c: number) => mix(c, 0x000000, 0.2);
+  limb(g, sx - 0.6, shY, p.aL, ARM_U, ARM_L, 4, dk(shirt), dk(sleeveLower), null, dk(skin));
+  limb(g, -0.6, hipY, p.lL, LEG, LEG, 5, dk(pantsUpper), dk(pantsLower), dk(shoe), skin);
 
-  g.moveTo(0, hipY).lineTo(sx, sy).stroke({ width: torsoW + OUT * 2, color: K, cap: 'round' });
-  g.moveTo(0, hipY).lineTo(sx, sy).stroke({ width: torsoW, color: shirt, cap: 'round' });
+  // torso: a narrower waist and a wider chest
+  const mx0 = Math.sin(p.lean) * 7, my0 = hipY - Math.cos(p.lean) * 7;
+  g.moveTo(0, hipY).lineTo(mx0, my0).stroke({ width: torsoW + OUT * 2, color: K, cap: 'round' });
+  g.moveTo(mx0, my0).lineTo(sx, sy).stroke({ width: torsoW + 2.4 + OUT * 2, color: K, cap: 'round' });
+  g.moveTo(0, hipY).lineTo(mx0, my0).stroke({ width: torsoW, color: shirt, cap: 'round' });
+  g.moveTo(mx0, my0).lineTo(sx, sy).stroke({ width: torsoW + 2.4, color: shirt, cap: 'round' });
+  g.moveTo(mx0 - 4.5, my0 + 1).lineTo(sx - 5, sy + 1).stroke({ width: 2.4, color: dk(shirt), alpha: 0.5, cap: 'round' });
+  g.moveTo(sx + 1.2, sy - 2.2).quadraticCurveTo(sx + 3.6, sy - 0.2, sx + 5.4, sy - 1.4).stroke({ width: 0.9, color: K, alpha: 0.7 });
   if (o === 'warm') for (const k of [0.35, 0.6]) g.moveTo(Math.sin(p.lean) * 15 * k - 5, hipY - Math.cos(p.lean) * 15 * k).lineTo(Math.sin(p.lean) * 15 * k + 5, hipY - Math.cos(p.lean) * 15 * k).stroke({ width: 1, color: C.orange });
   if (o === 'cardigan') g.moveTo(sx + 2, sy + 1).lineTo(2, hipY).stroke({ width: 1, color: K });
   if (o === 'overalls') {
@@ -120,12 +127,14 @@ export function drawHuman(g: Graphics, p: Pose, f: Face, look: Look, x: Extras =
   }
   if (x.tape) for (let k = 0; k < 4; k++) g.moveTo(-6, hipY - 2 - k * 3.6).lineTo(6, hipY - 4 - k * 3.6).stroke({ width: 2.2, color: C.grayL });
 
-  limb(g, 0.6, hipY, p.lR, LEG, LEG, 4.6, pantsUpper, pantsLower, shoe, skin);
-  const hand = limb(g, sx + 0.6, shY, p.aR, ARM_U, ARM_L, 3.6, shirt, sleeveLower, null, skin);
+  limb(g, 0.6, hipY, p.lR, LEG, LEG, 5, pantsUpper, pantsLower, shoe, skin);
+  const hand = limb(g, sx + 0.6, shY, p.aR, ARM_U, ARM_L, 4, shirt, sleeveLower, null, skin);
   if (x.phone) g.roundRect(hand.ex - 1, hand.ey - 4.5, 3, 5, 0.8).fill(C.grayD).stroke({ width: 0.8, color: K });
 
   g.circle(hx, hy, R).fill(skin).stroke({ width: OUT, color: K });
+  g.circle(hx + 4.6 * x.head, hy + 1.6 * x.head, 1.3 * x.head).fill({ color: 0xff7a7a, alpha: 0.35 });
   hair(g, hx, hy, R, p.head, look, false);
+  if (look.hairStyle !== 'bald' && look.hairStyle !== 'tuft') g.moveTo(hx + Math.cos(Math.PI * 1.28 + p.head * 0.3) * (R - 1.6), hy + Math.sin(Math.PI * 1.28 + p.head * 0.3) * (R - 1.6)).arc(hx, hy, R - 1.6, Math.PI * 1.28 + p.head * 0.3, Math.PI * 1.52 + p.head * 0.3).stroke({ width: 1.1, color: 0xffffff, alpha: 0.35, cap: 'round' });
   if (x.fluff) for (let k = 0; k < 7; k++) g.circle(hx + Math.cos(k) * R * 1.1, hy + Math.sin(k * 1.7) * R, 2.2).fill(C.white).stroke({ width: 0.7, color: K });
 
   const hs = x.head;
@@ -138,8 +147,8 @@ export function drawHuman(g: Graphics, p: Pose, f: Face, look: Look, x: Extras =
   const mx = hx + 3.4 * hs, my = hy + 3 * hs + p.head * 0.8;
   if (f.mouth === 'o') g.circle(mx, my, 0.95).fill(K);
   else if (f.mouth === 'open') g.ellipse(mx, my + 0.3, 1.3, 1.7).fill(K);
-  else if (f.mouth === 'smile') g.arc(mx, my - 0.7, 1.3, 0.2 * Math.PI, 0.8 * Math.PI).stroke({ width: 0.8, color: K, cap: 'round' });
-  else if (f.mouth === 'frown') g.arc(mx, my + 1.1, 1.3, 1.2 * Math.PI, 1.8 * Math.PI).stroke({ width: 0.8, color: K, cap: 'round' });
+  else if (f.mouth === 'smile') g.moveTo(mx + Math.cos(0.2 * Math.PI) * 1.3, my - 0.7 + Math.sin(0.2 * Math.PI) * 1.3).arc(mx, my - 0.7, 1.3, 0.2 * Math.PI, 0.8 * Math.PI).stroke({ width: 0.8, color: K, cap: 'round' });
+  else if (f.mouth === 'frown') g.moveTo(mx + Math.cos(1.2 * Math.PI) * 1.3, my + 1.1 + Math.sin(1.2 * Math.PI) * 1.3).arc(mx, my + 1.1, 1.3, 1.2 * Math.PI, 1.8 * Math.PI).stroke({ width: 0.8, color: K, cap: 'round' });
   else g.moveTo(mx - 0.8, my).lineTo(mx + 0.8, my).stroke({ width: 0.8, color: K, cap: 'round' });
 
   if (x.glasses) { g.roundRect(hx + 0.2 * hs, ey - 1.3, 2.8, 2.4, 0.8).fill(K); g.roundRect(hx + 3.2 * hs, ey - 1.3, 2.8, 2.4, 0.8).fill(K); }

@@ -116,7 +116,7 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: 
 /* title */
 #title { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; }
 #title.show { display: flex; }
-#title h1 { margin: 0; font-size: 2.2em; color: #fff; -webkit-text-stroke: 2px #000; text-shadow: 0 4px 0 #000; transform: rotate(-3deg); text-align: center; line-height: 1; }
+#title h1 { margin: 0; font-size: clamp(2.4em, 6vw, 3.6em); letter-spacing: .01em; color: #fff; -webkit-text-stroke: 2px #000; text-shadow: 0 4px 0 #000; transform: rotate(-3deg); text-align: center; line-height: 1; }
 #title h1 small { display: block; font-size: .45em; -webkit-text-stroke: 1px #000; }
 #title .hint { pointer-events: auto; background: var(--paper); border: 3px solid #000; border-radius: 14px; padding: 8px 14px; font-weight: 700; }
 #title .row { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }

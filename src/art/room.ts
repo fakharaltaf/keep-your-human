@@ -67,8 +67,9 @@ export function drawRoom(): Container {
 
   // shelf the tank stands on
   const sy = TANK.frontY + TANK.baseH;
-  g.roundRect(-300, sy, 600, 20, 6).fill(C.teal).stroke({ width: LINE, color: C.ink });
-  for (const bx of [-240, 220]) g.poly([bx, sy + 20, bx + 20, sy + 20, bx + 20, sy + 90]).fill(C.tealD).stroke({ width: LINE, color: C.ink, join: 'round' });
+  // one long shelf for the whole row of tanks
+  g.roundRect(ROOM.left + 40, sy, ROOM.right - ROOM.left - 80, 20, 6).fill(C.teal).stroke({ width: LINE, color: C.ink });
+  for (let k = -6; k <= 6; k++) for (const bx of [k * 430 - 200, k * 430 + 180]) if (bx > ROOM.left + 60 && bx < ROOM.right - 80) g.poly([bx, sy + 20, bx + 20, sy + 20, bx + 20, sy + 90]).fill(C.tealD).stroke({ width: LINE, color: C.ink, join: 'round' });
 
   // teal dresser below
   g.roundRect(-380, 250, 760, 360, 22).fill(C.teal).stroke({ width: LINE, color: C.ink });

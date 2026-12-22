@@ -12,6 +12,7 @@ import { sfx } from '../audio';
 import { clamp, clock, pick, shuffle, wait } from '../util';
 import { factCard, dialog } from '../../ui/dialog';
 import { chapterCard } from '../../ui/overlays';
+import { closePopover } from '../../ui/popover';
 import { C } from '../../art/palette';
 import type { Need } from '../state';
 import { music } from '../music';
@@ -265,6 +266,7 @@ export class Story {
     try { await done; }
     finally {
       clearInterval(hintIv);
+      closePopover();
       this.solveNow = null;
       subject.setSymptom(null);
       for (const h of others) h.setSymptom(null);

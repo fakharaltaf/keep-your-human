@@ -206,7 +206,12 @@ function drawOutdoor(g: Graphics, t: TankSave) {
   const rnd = seeded(31 + t.slot);
   g.rect(L + IN, TANK.innerTop, R - L - IN * 2, TANK.backY - TANK.innerTop).fill(0xbfe6f5);
   g.circle(R - IN - 30, TANK.innerTop + 30, 14).fill(C.yellow).stroke({ width: 1.2, color: C.ink });
-  for (const [x, r] of [[-90, 60], [10, 80], [110, 55]] as const) g.circle(x, TANK.backY + 30, r).fill(0x9bd06a).stroke({ width: 1.2, color: C.ink });
+  const hill = (cx: number, r: number, c: number, lift: number) => {
+    const pts: number[] = [];
+    for (let k = 0; k <= 24; k++) { const a = Math.PI + (Math.PI * k) / 24; pts.push(clampN(cx + Math.cos(a) * r, L + IN, R - IN), Math.min(TANK.backY, TANK.backY + lift + Math.sin(a) * r)); }
+    g.poly(pts).fill(c).stroke({ width: 1.2, color: C.ink, join: 'round' });
+  };
+  for (const [x, r] of [[-90, 60], [10, 80], [110, 55]] as const) hill(x, r, 0x9bd06a, 30);
   g.rect(L + IN, TANK.innerTop, R - L - IN * 2, TANK.backY - TANK.innerTop).stroke({ width: 1.2, color: C.ink, alpha: 0.5 });
   for (const sgn of [-1, 1]) {
     const x0 = sgn < 0 ? L : R, x1 = sgn < 0 ? L + IN : R - IN;
@@ -217,10 +222,21 @@ function drawOutdoor(g: Graphics, t: TankSave) {
     for (let x = L + 20; x < R - 20; x += 26) g.rect(x, (TANK.backY + TANK.frontY) / 2 - 1, 12, 2).fill(C.white);
     return;
   }
+  // far hills, a big tree, a fence, a pond and flowers
+  for (const [x, r, c] of [[-120, 70, 0x8fca5c], [60, 95, 0x86c455], [150, 60, 0x8fca5c]] as const) hill(x, r, c, 40);
+  g.roundRect(-108, -30, 14, 124, 5).fill(C.brownL).stroke(LINE);
+  for (const [dx, dy, r] of [[-101, -60, 42], [-130, -36, 30], [-72, -38, 32], [-101, -92, 28]] as const) g.circle(dx, dy, r).fill(C.green).stroke(LINE);
+  for (const [dx, dy] of [[-116, -66], [-86, -50], [-104, -96], [-70, -30]] as const) g.circle(dx, dy, 4).fill(C.redL).stroke({ width: 1, color: C.ink });
+  for (let x = 20; x < R - IN; x += 16) { g.rect(x, TANK.backY - 26, 6, 26).fill(C.white).stroke({ width: 1, color: C.ink }); }
+  g.rect(16, TANK.backY - 20, R - IN - 18, 4).fill(C.white).stroke({ width: 1, color: C.ink });
   g.poly(floorSlice(L, R, TANK.backY, TANK.frontY)).fill(0x7cc24d).stroke(LINE);
+  g.ellipse(95, (TANK.backY + TANK.frontY) / 2 + 2, 30, 5).fill(C.blueL).stroke({ width: 1, color: C.ink });
   g.poly([-30, TANK.frontY, -14, TANK.backY, 14, TANK.backY, 30, TANK.frontY]).fill(C.sand).stroke({ width: 1, color: C.ink });
-  for (let k = 0; k < 50; k++) { const x = L + 10 + rnd() * (R - L - 20), y = TANK.backY + 2 + rnd() * 16; g.moveTo(x, y).lineTo(x + 1, y - 3).stroke({ width: 0.8, color: C.green }); }
+  for (let k = 0; k < 70; k++) { const x = L + 10 + rnd() * (R - L - 20), y = TANK.backY + 2 + rnd() * 16; g.moveTo(x, y).lineTo(x + 1, y - 3).stroke({ width: 0.8, color: C.green }); }
+  for (let k = 0; k < 14; k++) { const x = L + 20 + rnd() * (R - L - 40), y = TANK.backY + 3 + rnd() * 12; g.circle(x, y, 1.8).fill([C.yellow, C.redL, C.white, C.purpleL][k % 4]).stroke({ width: 0.6, color: C.ink }); }
 }
+
+const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Back glass where no room has been built yet: you can see the alien's bedroom through it. */
 function glassPane(g: Graphics, x0: number, y0: number, x1: number, y1: number) {

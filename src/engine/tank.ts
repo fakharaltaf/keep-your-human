@@ -200,8 +200,12 @@ export class Tank {
   }
 
   renderItem(it: Item, dt: number) {
-    it.squashV += (-it.squash * 240 - it.squashV * 12) * dt;
-    it.squash += it.squashV * dt;
+    for (let left = dt; left > 0; left -= 1 / 60) {
+      const sdt = Math.min(left, 1 / 60);
+      it.squashV += (-it.squash * 240 - it.squashV * 12) * sdt;
+      it.squash += it.squashV * sdt;
+    }
+    it.squash = Math.max(-0.6, Math.min(0.6, it.squash));
     const base = (it.def.h / it.sprite.texture.height) * it.scale;
     const shrink = 1 - it.eaten * 0.75;
     const fanWobble = it.def.control === 'fan' && it.on ? Math.sin(performance.now() / (60 / it.on)) * 0.05 : 0;

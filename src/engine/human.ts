@@ -283,10 +283,15 @@ export class Human {
     if (this.blinkT < 0.12 && face.eyes === 'open') face.eyes = 'closed';
     if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 3;
 
-    this.cur = blend(this.cur, target, 1 - Math.exp(-dt * 16));
+    this.cur = blend(this.cur, target, 1 - Math.exp(-Math.min(dt, 0.1) * 16));
     this.face = face;
-    this.squashV += (-this.squash * 260 - this.squashV * 13) * dt;
-    this.squash += this.squashV * dt;
+    // stiff spring: integrate in small steps so a long frame cannot blow it up
+    for (let left = dt; left > 0; left -= 1 / 60) {
+      const sdt = Math.min(left, 1 / 60);
+      this.squashV += (-this.squash * 260 - this.squashV * 13) * sdt;
+      this.squash += this.squashV * sdt;
+    }
+    this.squash = Math.max(-0.6, Math.min(0.6, this.squash));
     if (this.spin > 0) this.spin = Math.max(0, this.spin - dt);
     if (this.emoteT > 0) this.emoteT -= dt;
     if (this.bubbleT > 0) { this.bubbleT -= dt; if (this.bubbleT <= 0) this.bubble.visible = false; }

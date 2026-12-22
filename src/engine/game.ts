@@ -584,7 +584,7 @@ export class Game {
     const endlessFree = s0.endless && this.storyPhase === 'free' && (s0.chapter >= 29 || (s0.chapter === 15 && s0.phase === 'intro'));
     this.frameNo++;
     for (const t of this.tanks) {
-      const visible = Math.abs(t.x - this.cam.x) < this.cam.sw / this.cam.zoom / 2 + 400;
+      const visible = Math.abs(t.x - this.cam.x) < this.cam.sw / this.cam.zoom / 2 + 700;
       // tanks off screen tick less often, to keep phones at 60 fps as the shelf grows
       const acc = (this.offDt.get(t) ?? 0) + dt;
       if (!visible && this.frameNo % 6 !== 0) { this.offDt.set(t, acc); continue; }

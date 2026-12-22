@@ -19,3 +19,13 @@ export function fade(on: boolean, bookText?: string) {
   if (bookText) { const b = el('div', { class: 'book', text: bookText }); f.append(b); setTimeout(() => b.classList.add('show'), 50); }
   f.className = on ? 'on' : '';
 }
+
+/** Big tilted title at the start of a chapter. */
+export function chapterCard(kicker: string, title: string): Promise<void> {
+  return new Promise((res) => {
+    const c = el('div', { class: 'chapter-card', role: 'status' }, el('small', { text: kicker }), el('span', { text: title }));
+    document.getElementById('ui')!.append(c);
+    setTimeout(() => c.classList.add('out'), 1900);
+    setTimeout(() => { c.remove(); res(); }, 2300);
+  });
+}

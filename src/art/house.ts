@@ -104,8 +104,8 @@ export function drawHouseBack(g: Graphics, t: TankSave) {
     for (const [slot, [x0, x1]] of Object.entries(SLOTS)) {
       const room = (Object.keys(ROOM_SLOT) as RoomId[]).find((r) => ROOM_SLOT[r].floor === s.floor && ROOM_SLOT[r].slot === slot && has(r));
       const look = room ? theme[room] : undefined;
-      g.rect(x0, s.y0, x1 - x0, s.y1 - s.y0).fill(look ? look.wall : 0xf6f1e6);
-      if (look) wallPattern(g, look, x0, s.y0, x1, s.y1, rnd);
+      if (look) { g.rect(x0, s.y0, x1 - x0, s.y1 - s.y0).fill(look.wall); wallPattern(g, look, x0, s.y0, x1, s.y1, rnd); }
+      else glassPane(g, x0, s.y0, x1, s.y1);
     }
     g.rect(L + IN, s.y0, R - L - IN * 2, s.y1 - s.y0).stroke({ width: 1.2, color: C.ink, alpha: 0.5 });
   }
@@ -220,4 +220,15 @@ function drawOutdoor(g: Graphics, t: TankSave) {
   g.poly(floorSlice(L, R, TANK.backY, TANK.frontY)).fill(0x7cc24d).stroke(LINE);
   g.poly([-30, TANK.frontY, -14, TANK.backY, 14, TANK.backY, 30, TANK.frontY]).fill(C.sand).stroke({ width: 1, color: C.ink });
   for (let k = 0; k < 50; k++) { const x = L + 10 + rnd() * (R - L - 20), y = TANK.backY + 2 + rnd() * 16; g.moveTo(x, y).lineTo(x + 1, y - 3).stroke({ width: 0.8, color: C.green }); }
+}
+
+/** Back glass where no room has been built yet: you can see the alien's bedroom through it. */
+function glassPane(g: Graphics, x0: number, y0: number, x1: number, y1: number) {
+  g.rect(x0, y0, x1 - x0, y1 - y0).fill({ color: 0xd9f1fa, alpha: 0.3 });
+  const w = x1 - x0;
+  for (const [k, sw] of [[0.18, 10], [0.3, 4], [0.72, 7]] as const) {
+    const x = x0 + w * k;
+    if (x + 30 > x1) continue;
+    g.poly([x, y1, x + sw, y1, Math.min(x1, x + sw + 30), y0, Math.min(x1, x + 30), y0]).fill({ color: 0xffffff, alpha: 0.18 });
+  }
 }

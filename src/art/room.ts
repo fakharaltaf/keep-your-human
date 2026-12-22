@@ -112,7 +112,6 @@ const GLASS = 0xbfe6f5;
 export function drawTankBack(): Graphics {
   const g = new Graphics();
   const L = T.left, R = T.right, i = T.inset;
-  g.rect(L + i, T.top + i * 0.6, R - L - i * 2, T.backY - T.top - i * 0.6).fill(0xf6f1e6);
   for (const s of [-1, 1]) {
     const x0 = s < 0 ? L : R, x1 = s < 0 ? L + i : R - i;
     g.poly([x0, T.top, x1, T.top + i * 0.6, x1, T.backY, x0, T.frontY]).fill({ color: GLASS, alpha: 0.55 }).stroke({ width: 1.2, color: C.ink, alpha: 0.5 });
@@ -137,6 +136,9 @@ export function drawTankFront(): Graphics {
   g.rect(L - F / 2, T.top - F / 2, F, T.frontY + T.baseH - T.top).fill(C.grayD).stroke({ width: 1.6, color: C.ink });
   g.rect(R - F / 2, T.top - F / 2, F, T.frontY + T.baseH - T.top).fill(C.grayD).stroke({ width: 1.6, color: C.ink });
   g.rect(L - F / 2, T.top - F / 2, R - L + F, F).fill(C.grayD).stroke({ width: 1.6, color: C.ink });
+  for (const x of [L - 1.5, R - 1.5]) g.rect(x, T.top + 4, 1.6, T.frontY + T.baseH - T.top - 10).fill({ color: 0x8a8a8a, alpha: 0.9 });
+  g.rect(L + 4, T.top - 2.2, R - L - 8, 1.4).fill({ color: 0x8a8a8a, alpha: 0.9 });
+  for (const [x, y] of [[L, T.top], [R, T.top], [L, T.frontY + T.baseH - 2], [R, T.frontY + T.baseH - 2]] as const) g.circle(x, y, 2).fill(C.gray).stroke({ width: 1, color: C.ink });
   // glints on the side glass
   for (const s of [-1, 1]) {
     const x = s < 0 ? L + 6 : R - 10;

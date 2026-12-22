@@ -499,6 +499,26 @@ export class Game {
     }
   }
 
+  /** Screen-space confetti for big moments. */
+  confetti() {
+    const g = new Graphics();
+    this.overlay.addChild(g);
+    const cols = [C.redL, C.yellow, C.blue, C.greenL, C.orangeL, C.purpleL];
+    const bits = Array.from({ length: 90 }, () => ({ x: Math.random() * this.cam.sw, y: -20 - Math.random() * this.cam.sh * 0.4, vx: (Math.random() - 0.5) * 120, vy: 120 + Math.random() * 160, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, c: cols[(Math.random() * cols.length) | 0] }));
+    let t = 0;
+    const tick = () => {
+      t += 1 / 60;
+      g.clear();
+      for (const b of bits) {
+        b.x += b.vx / 60; b.y += b.vy / 60; b.r += b.vr / 60; b.vx *= 0.99;
+        const w = 14 * Math.abs(Math.cos(b.r * 2)) + 3;
+        g.rect(b.x - w / 2, b.y - 6, w, 12).fill(b.c).stroke({ width: 1, color: C.ink });
+      }
+      if (t < 3.2) requestAnimationFrame(tick); else g.destroy();
+    };
+    tick();
+  }
+
   focusTank(t: Tank, mult = 1) { this.cam.focus(t.x, VIEW.cy, mult); }
   focusHuman(h: Human, mult = 1.8) { if (h.tank) this.cam.focus(h.tank.x + h.x, h.y - 30, mult); }
 

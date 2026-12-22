@@ -127,3 +127,9 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .reduced * { animation: none !important; transition: none !important; }
+
+.chapter-card { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) rotate(-4deg); text-align: center; pointer-events: none; animation: cardIn .35s cubic-bezier(.2,1.6,.4,1); z-index: 6; }
+.chapter-card small { display: block; font-weight: 700; font-size: 1.1em; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000; letter-spacing: .08em; text-transform: uppercase; }
+.chapter-card span { display: block; font-weight: 700; font-size: 2.6em; line-height: 1; color: #fcea2b; -webkit-text-stroke: 2px #000; text-shadow: 0 5px 0 #000; white-space: nowrap; }
+.chapter-card.out { transition: opacity .4s, transform .4s; opacity: 0; transform: translate(-50%, -60%) rotate(-4deg) scale(.9); }
+@keyframes cardIn { from { transform: translate(-50%, -50%) rotate(-4deg) scale(.3); opacity: 0; } }

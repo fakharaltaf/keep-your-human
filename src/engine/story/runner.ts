@@ -11,6 +11,7 @@ import { playGag } from '../gags';
 import { sfx } from '../audio';
 import { clamp, clock, pick, shuffle, wait } from '../util';
 import { factCard, dialog } from '../../ui/dialog';
+import { chapterCard } from '../../ui/overlays';
 import { C } from '../../art/palette';
 import type { Need } from '../state';
 import { music } from '../music';
@@ -77,6 +78,8 @@ export class Story {
         if (ch.introduce) this.introduce(...ch.introduce);
         await sc.setup?.(this, ch);
         music.setLayers(this.layers());
+        g.focusTank(this.subject(ch).tank ?? this.home);
+        if (!this.auto) await chapterCard(ch.part === 2 && ch.age !== undefined ? `Age ${ch.age}` : `Chapter ${ch.id}`, ch.title);
         await this.say(ch.intro);
         g.storyPhase = 'puzzle';
         if (sc.play) await sc.play(this, ch);
@@ -84,12 +87,12 @@ export class Story {
         g.storyPhase = 'cinema';
         g.tray.set('hidden');
         g.hooks = {};
-        sfx.fanfare();
+        await this.celebrate(this.subject(ch));
+        await sc.solved?.(this, ch);
         g.addFact(`f${ch.id}`);
-        if (!this.auto) await factCard(ch.fact, ch.icon);
+        if (!this.auto) await factCard(ch.fact, ch.icon, `Chapter ${ch.id} solved · new page in the Human Care Manual`);
         if (!this.s.solvedKinds.includes(ch.kind)) this.s.solvedKinds.push(ch.kind);
         if (ch.part === 2 && (ch.age ?? 0) >= 5) { this.s.independence = clamp(this.s.independence + 9, 0, 100); g.narrator.flash('He did more of it himself. Independence went up.'); }
-        await sc.solved?.(this, ch);
         await this.say(ch.side);
         g.focusTank(this.subject(ch).tank ?? this.home);
         g.unlock(...ch.need.filter((n) => ITEMS[n] && !ITEMS[n].action), ...(ch.unlock ?? []));
@@ -104,6 +107,18 @@ export class Story {
     if (ch.next === 'week') await this.freeTime(sc);
     else await wait(1);
     await this.advance(ch);
+  }
+
+  /** The happy moment after a solve: close-up, hearts, confetti. Then the fact card. */
+  async celebrate(h: Human) {
+    const g = this.g;
+    g.focusHuman(h, 2);
+    sfx.fanfare();
+    g.confetti();
+    h.tank?.fx.burst('heart', h.x, h.y - 40 * h.scale, 7, 8, 40);
+    h.tank?.fx.label(h.x, h.y - 66 * h.scale, 'Solved!', C.greenL);
+    await h.perform('happy');
+    await wait(0.3);
   }
 
   /** Layers of music: one more instrument for each room. */
@@ -206,12 +221,13 @@ export class Story {
           const side = subject.x > 0 ? -1 : 1;
           const it = tank.addItem(def, clamp(subject.x + side * 22, WALK.x0 + 8, WALK.x1 - 8), subject.floor, { temp: true, y: tank.floorY(subject.floor) - 70 });
           it.grounded = !!def.mount; it.vy = 120;
+          g.focusHuman(subject, 2.3);
           await wait(0.45);
           tank.fx.cross(it.x, it.y - it.def.h / 2 - 6);
           sfx.buzzer();
           void this.say(w.line);
           try { await playGag({ g, tank, subject, others, item: it, def }, w.gag); }
-          finally { busy = false; }
+          finally { busy = false; g.focusHuman(subject, 1.45); }
           g.trust(-TRUST.wrong);
           if (w.help) this.s.independence = clamp(this.s.independence - 6, 0, 100);
           g.addMistake(`${ch.id}:${id}`);
@@ -238,8 +254,7 @@ export class Story {
       g.hooks = {};
     }
     g.tray.set('hidden');
-    if (!o.noSymptom) void subject.perform('happy');
-    await wait(0.6);
+    await wait(0.4);
   }
 
   /** Default way a right item lands: build its room, fly to its spot, or drop next to the human. */

@@ -1,0 +1,52 @@
+import { el, sprite } from './dom';
+import { dialog } from './dialog';
+import { CHAPTERS } from '../data/chapters';
+import { AGE_PAGES } from '../data/text';
+import type { Save } from '../engine/state';
+
+/** The Human Care Manual: facts, a Mistakes page that collects every wrong-item gag, and Growing Up. */
+export async function openManual(s: Save) {
+  const body = el('div');
+  const tabs = el('div', { class: 'tabs', role: 'tablist' });
+  const pages: [string, () => Node][] = [
+    ['Facts', () => cards(s.manual.facts.map((f) => factEntry(f)), 'No facts yet. Watch your human.')],
+    ['Mistakes', () => cards(allMistakes().map((m) => s.manual.mistakes.includes(m.key) ? card(m.sprite, m.title, m.line, 'mistake') : card('question', '???', 'Not found yet. Try a wrong answer.', 'locked')), '')],
+  ];
+  if (s.part2Unlocked) pages.push(['Growing Up', () => growing(s)]);
+  const show = (i: number) => {
+    tabs.querySelectorAll('.tab').forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+    body.replaceChildren(pages[i][1]());
+  };
+  pages.forEach(([name], i) => { const t = el('button', { class: 'tab', role: 'tab', type: 'button', text: name }); t.addEventListener('click', () => show(i)); tabs.append(t); });
+  const found = s.manual.mistakes.length, total = allMistakes().length;
+  show(0);
+  await dialog({ title: 'Human Care Manual', body: [el('p', { text: `${s.manual.facts.length} facts · ${found} of ${total} mistakes found` }), tabs, body], buttons: [{ label: 'Close', value: 0 }] });
+}
+
+function factEntry(key: string) {
+  const ch = CHAPTERS.find((c) => `f${c.id}` === key);
+  if (ch) return card(ch.icon, ch.title, ch.fact);
+  const extra = EXTRA_FACTS[key];
+  return card(extra?.[0] ?? 'book', extra?.[1] ?? 'Note', extra?.[2] ?? key);
+}
+
+export const EXTRA_FACTS: Record<string, [string, string, string]> = {
+  power: ['powerbox', 'The power box', 'Humans make more of you when the box is off. They called it "family time".'],
+  endless: ['star', 'Endless care', 'Happy humans earn Stars. Unhappy humans earn a talking-to.'],
+};
+
+function allMistakes() {
+  return CHAPTERS.flatMap((c) => Object.entries(c.wrong).map(([id, w]) => ({ key: `${c.id}:${id}`, sprite: w.sprite ?? id, title: `Ch ${c.id}: ${w.label ?? id}`, line: w.line })));
+}
+
+function card(icon: string, title: string, text: string, cls = '') {
+  return el('div', { class: `card ${cls}` }, sprite(icon), el('b', { text: title }), el('span', { text }));
+}
+function cards(list: Node[], empty: string) { return list.length ? el('div', { class: 'cards' }, ...list) : el('p', { text: empty }); }
+
+function growing(s: Save) {
+  const chart = el('div', { class: 'growth', 'aria-label': 'Growth chart on the door frame' });
+  for (const a of s.ages) chart.append(el('div', {}, el('span', { style: `height:${18 + a * 9}px` }), el('small', { text: `${a}` })));
+  const list = AGE_PAGES.filter((p) => s.ages.includes(p.age)).map((p) => card(p.icon, `Age ${p.age}`, p.text));
+  return el('div', {}, el('p', { text: 'Marks on the door frame:' }), chart, cards(list, 'He has not been born yet.'));
+}

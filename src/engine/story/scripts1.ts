@@ -12,6 +12,7 @@ import { EMPTY_NEEDS, newTank, type RoomId } from '../state';
 import { randomLook } from '../../data/looks';
 import { createHuman } from '../../ui/creator';
 import { fade } from '../../ui/overlays';
+import { partSummary } from '../../ui/summary';
 import { sfx } from '../audio';
 import { music } from '../music';
 import { clamp, tween, wait } from '../util';
@@ -469,6 +470,7 @@ async function ending(st: Story) {
   music.setMode('normal');
   fade(false);
   await wait(1.2);
+  if (!st.auto) await partSummary(st.s, 'Part 1 complete', 'Endless care is open: more tanks, Stars to spend, and gifts to find. When you are ready, tap the heart button at the top for Part 2.');
 }
 
 /** The view from inside the tank: the alien child, huge, on the other side of the glass. You are on display. */

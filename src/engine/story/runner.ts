@@ -175,7 +175,7 @@ export class Story {
     // gentle hints for new players: nudge the tray, then suggest tapping him for clues
     const totalGiven = () => Object.values(this.s.given).reduce((a, b) => a + b, 0);
     const startGiven = totalGiven();
-    let idle = 0, tappedClue = false;
+    let idle = 0, tappedClue = false, hintShown = false;
     if (this.s.chapter <= 2 && !this.auto) {
       const ring = new Graphics();
       tank.overlay.addChild(ring);
@@ -197,6 +197,8 @@ export class Story {
       const acted = totalGiven() > startGiven;
       if (!acted && this.s.chapter <= 3 && idle % 8 === 6) { g.tray.nudge(); if (idle < 10) void this.say('Drag something from the tray into the tank.'); }
       if (acted && !tappedClue && wrongs > 0 && idle === 10 && clue === 0) void this.say('Not sure? Tap him to look closer.');
+      const rights = ch.need.length - pending.length;
+      if (ch.hint && !hintShown && rights === 0 && (wrongs >= 2 || (clue >= ch.clues.length && idle >= 30))) { hintShown = true; void this.say(`Hint: ${ch.hint}`); }
     }, 1000);
 
     let fail: (e: unknown) => void = () => {};

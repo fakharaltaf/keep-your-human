@@ -163,3 +163,8 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: 
 
 #hud .week { animation: weekPulse 1.6s ease-in-out infinite; }
 @keyframes weekPulse { 0%, 100% { box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 0 rgba(63,184,175,.7); } 50% { box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 8px rgba(63,184,175,0); } }
+
+.summary .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 10px; }
+.summary .stat { border: 3px solid #000; border-radius: 12px; background: #fff; padding: 8px; text-align: center; }
+.summary .stat b { display: block; font-size: 1.6em; }
+.summary .stat span { font-size: .8em; font-weight: 600; }

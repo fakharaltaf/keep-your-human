@@ -3,7 +3,7 @@ import type { ChapterDef } from './chapters';
 /** Problems that enter the mix in later generations. Same format as story chapters. */
 export const NEW_PROBLEMS: ChapterDef[] = [
   {
-    id: 101, title: 'The picky eater', icon: 'broccoli', part: 2, who: 'main', kind: 'picky',
+    id: 101, title: 'The picky eater', icon: 'broccoli', part: 2, who: 'main', kind: 'picky', hint: 'Let him help make the food.',
     intro: ['This one will not eat anything green.', 'Or anything round. Or anything on Tuesdays.'],
     symptom: 'refuseKibble',
     clues: ['It pushes the plate away. The plate is balanced. You checked.', 'It watches the stove with great interest.', 'Humans trust food they made themselves. You read that somewhere. On a human.'],
@@ -19,7 +19,7 @@ export const NEW_PROBLEMS: ChapterDef[] = [
     side: ['He made a face out of vegetables. Then ate the face.'], next: 'week',
   },
   {
-    id: 102, title: 'The musician', icon: 'guitar', part: 2, who: 'main', kind: 'musician',
+    id: 102, title: 'The musician', icon: 'guitar', part: 2, who: 'main', kind: 'musician', hint: 'He can keep playing. Make it quieter for everyone else.',
     intro: ['This one plays the guitar.', 'At three in the morning. The tank next door has complained by tapping.'],
     symptom: 'ballTalk',
     clues: ['It plays music. The music is loud. The night is quiet. Mostly.', 'The neighbours are lying awake with their arms crossed.', 'It does not need to stop. It needs to be quieter.'],
@@ -35,7 +35,7 @@ export const NEW_PROBLEMS: ChapterDef[] = [
     side: ['He still plays at three in the morning. Silently. He nods along.'], next: 'week',
   },
   {
-    id: 103, title: 'The tidy one', icon: 'broom', part: 2, who: 'main', kind: 'tidy',
+    id: 103, title: 'The tidy one', icon: 'broom', part: 2, who: 'main', kind: 'tidy', hint: 'Everything needs a place with a lid.',
     intro: ['This one tidies.', 'Constantly. Even you. He tried to dust your finger.'],
     symptom: 'cornerSearch',
     clues: ['It walks from mess to mess. It never sits.', 'It lines things up. Then lines them up again.', 'Everything needs a place. A place with a lid.'],
@@ -51,7 +51,7 @@ export const NEW_PROBLEMS: ChapterDef[] = [
     side: ['He labelled the box. The label says BOX.'], next: 'week',
   },
   {
-    id: 104, title: 'The night-shift worker', icon: 'moon', part: 2, who: 'main', kind: 'nightshift',
+    id: 104, title: 'The night-shift worker', icon: 'moon', part: 2, who: 'main', kind: 'nightshift', hint: 'His night is your day. Change when the sun comes on.',
     intro: ['This one works at night.', 'Every morning the sun comes on and wakes him up.'],
     symptom: 'blanketHead',
     clues: ['It sleeps in the day. That is backwards. Or you are.', 'The sun is on. It is pulling the blanket up.', 'Its night is your day. The sun does not know that.'],
@@ -67,7 +67,7 @@ export const NEW_PROBLEMS: ChapterDef[] = [
     side: ['He sleeps until noon. Then he goes to work at midnight. He is thriving.'], next: 'week',
   },
   {
-    id: 105, title: 'The one who studies you', icon: 'telescopeemoji', part: 2, who: 'main', kind: 'studies',
+    id: 105, title: 'The one who studies you', icon: 'telescopeemoji', part: 2, who: 'main', kind: 'studies', hint: 'Help him study you properly.',
     intro: ['This one watches you.', 'Closely. With a notebook.'],
     symptom: 'tug',
     clues: ['It squints at you through its fingers. It is taking notes.', 'Every time you move, it writes something down.', 'It wants to see you properly. You are very far away. For a human.'],
@@ -83,7 +83,7 @@ export const NEW_PROBLEMS: ChapterDef[] = [
     side: ['He has started a book. It is called "Alien Care Manual".'], next: 'week',
   },
   {
-    id: 106, title: 'Twins', icon: 'tshirt', part: 2, who: 'pair', kind: 'twins',
+    id: 106, title: 'Twins', icon: 'tshirt', part: 2, who: 'pair', kind: 'twins', hint: 'Make one of them look different.',
     intro: ['There are two of them. They are identical.', 'You keep giving things to the wrong one.'],
     symptom: 'armsCrossed',
     clues: ['Two humans. Same face. Same shirt. Same crossed arms.', 'One got the pizza. The other one says it was supposed to be theirs.', 'If only one of them looked different. Just a little.'],

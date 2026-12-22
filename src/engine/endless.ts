@@ -24,6 +24,7 @@ export async function endlessUntilPart2(st: Story) {
   st.setFreeTray();
   g.weekAllowed = false;
   drawFamilyTree(g);
+  if (!st.auto) g.narrator.flash('A heart has appeared at the top. Tap it when you are ready for what comes next.');
   const stop = startEndless(st);
   await new Promise<void>((res) => { g.actions.part2 = () => res(); if (st.auto) res(); });
   stop();

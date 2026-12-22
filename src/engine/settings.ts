@@ -2,7 +2,7 @@ import type { Settings } from './state';
 import { setVolumes } from './audio';
 
 const KEY = 'kyh-settings';
-export const settings: Settings = { music: 0.6, sound: 0.8, textSize: 1, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches };
+export const settings: Settings = { music: 0.6, sound: 0.8, textSize: 1, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, narration: 1 };
 
 export function loadSettings() {
   try {

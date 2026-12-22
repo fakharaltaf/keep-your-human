@@ -1,4 +1,5 @@
 import { el, sprite } from './dom';
+import { settings } from '../engine/settings';
 
 /** The pet-care guide (and the alien's own thoughts) in a caption box. Tap to skip a line. */
 export class Narrator {
@@ -24,7 +25,7 @@ export class Narrator {
       this.show(line, who);
       const words = line.split(/\s+/).length;
       await new Promise<void>((res) => {
-        const t = setTimeout(res, (1400 + words * 330) * this.speed);
+        const t = setTimeout(res, ((1400 + words * 330) * this.speed) / settings.narration);
         this.skip = () => { clearTimeout(t); res(); };
       });
     }

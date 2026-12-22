@@ -14,13 +14,17 @@ export async function openSettings(): Promise<boolean> {
   for (const [v, n] of [[0.9, 'Small'], [1, 'Medium'], [1.2, 'Large'], [1.4, 'Extra large']] as const) size.append(Object.assign(el('option', { value: String(v), text: n }), { selected: settings.textSize === v }));
   size.style.minHeight = '44px'; size.style.fontSize = '1em';
   size.addEventListener('change', () => { settings.textSize = Number(size.value); saveSettings(); });
+  const narr = el('select', { 'aria-label': 'Narration speed' }) as HTMLSelectElement;
+  for (const [v, n] of [[0.7, 'Slow'], [1, 'Normal'], [1.5, 'Fast']] as const) narr.append(Object.assign(el('option', { value: String(v), text: n }), { selected: settings.narration === v }));
+  narr.style.minHeight = '44px'; narr.style.fontSize = '1em';
+  narr.addEventListener('change', () => { settings.narration = Number(narr.value); saveSettings(); });
   const motion = el('input', { type: 'checkbox', 'aria-label': 'Reduced motion' }) as HTMLInputElement;
   motion.checked = settings.reducedMotion;
   motion.style.width = '28px'; motion.style.height = '28px';
   motion.addEventListener('change', () => { settings.reducedMotion = motion.checked; saveSettings(); });
   const r = await dialog<'close' | 'reset'>({
     title: 'Settings',
-    body: [range('Music', 'music'), range('Sound', 'sound'), el('label', {}, el('b', { text: 'Text size ' }), size), el('p', {}, el('label', {}, motion, el('b', { text: ' Reduced motion (no shake, no zoom pops)' })))],
+    body: [range('Music', 'music'), range('Sound', 'sound'), el('label', {}, el('b', { text: 'Text size ' }), size), el('p', {}, el('label', {}, el('b', { text: 'Narration speed ' }), narr), el('br'), el('small', { text: 'Tip: tap a caption to skip it.' })), el('p', {}, el('label', {}, motion, el('b', { text: ' Reduced motion (no shake, no zoom pops)' })))],
     buttons: [{ label: 'Reset save…', value: 'reset', danger: true }, { label: 'Close', value: 'close', primary: true }],
     closeValue: 'close',
   });

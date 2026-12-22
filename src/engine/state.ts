@@ -21,7 +21,7 @@ export interface TankSave {
   gates: { top: boolean; bottom: boolean }; glassArt: number; crack: boolean; curtains: boolean; label: string;
   partial?: string[]; drawing?: DrawingSave;
 }
-export interface Settings { music: number; sound: number; textSize: number; reducedMotion: boolean }
+export interface Settings { music: number; sound: number; textSize: number; reducedMotion: boolean; narration: number }
 
 export interface SaveV2 {
   v: 2;

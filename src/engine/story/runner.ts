@@ -182,15 +182,16 @@ export class Story {
     }, 1000);
 
     let fail: (e: unknown) => void = () => {};
+    let solving = false;
     const done = new Promise<void>((resolve, reject) => {
       fail = reject;
       const finish = () => { clearInterval(watch); resolve(); };
       const watch = setInterval(() => {
-        if (busy || pending.length) return;
+        if (busy || solving || pending.length) return;
         if (!o.check || o.check()) finish();
         else if (o.hint && hinted++ % 24 === 0) { const h = o.hint(); if (h) g.narrator.flash(h); }
       }, 250);
-      this.solveNow = () => { pending.length = 0; void this.autoSolve(ch, tank, subject, o).then(() => finish()); };
+      this.solveNow = () => { if (solving) return; solving = true; pending.length = 0; void this.autoSolve(ch, tank, subject, o).then(() => { solving = false; finish(); }); };
 
       g.hooks.tapHuman = (h) => {
         if (h !== subject && !others.includes(h)) return false;

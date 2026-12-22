@@ -285,8 +285,9 @@ export const SCRIPTS1: Record<number, Script> = {
       },
     }),
     solved: async (st) => {
-      const m = st.main, f = st.friend!;
+      const m = st.main, f = st.friend;
       const ball = st.home.find('ballface');
+      if (!f) { if (ball) st.home.removeItem(ball, false); return; }
       await Promise.all([m.walkTo(-20), f.walkTo(0)]);
       m.dir = 1; f.dir = -1;
       await Promise.all([m.perform('mirrorTalk'), f.perform('laugh')]);

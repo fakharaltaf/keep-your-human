@@ -88,6 +88,8 @@ export class Human {
     if (this.act && this.act === this.symptom) this.stopAct();
     this.symptom = name ? symptomAct(this, name, near) : null;
     this.next = 0;
+    // a new symptom takes over at once, unless the story is moving him
+    if (name && this.scripted === 0 && !this.busy) { this.stopAct(); this.finishWalk(false); }
   }
 
   get hasSymptom() { return !!this.symptom; }

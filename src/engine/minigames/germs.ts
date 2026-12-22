@@ -53,5 +53,5 @@ export function germGame(g: Game, h: Human, auto = false) {
         fig.scale.set(2);
       },
     };
-  }, { auto });
+  }, { auto, bg: 'bedroom' });
 }

@@ -51,5 +51,5 @@ export function carGame(g: Game, auto = false) {
         }
       },
     };
-  }, { auto });
+  }, { auto, bg: 'road' });
 }

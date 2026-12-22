@@ -15,6 +15,7 @@ export class Hand {
   want = false;
   grip = 0; // 0 open, 1 pinching
   holding = false;
+  fromSide = false; // reach in from the top right (mini-games) so the arm does not cover the middle
   private pulse = 0;
 
   constructor() { this.view.addChild(this.arm, this.palm); }
@@ -36,7 +37,7 @@ export class Hand {
 
   private draw(sw: number) {
     const tipX = this.fx, tipY = this.fy - (1 - this.show) * (this.fy + 260);
-    const shX = sw / 2 + (tipX - sw / 2) * 0.55, shY = -160;
+    const shX = this.fromSide ? sw + 60 : sw / 2 + (tipX - sw / 2) * 0.55, shY = this.fromSide ? -40 : -160;
     let dx = tipX - shX, dy = tipY - shY;
     const len = Math.hypot(dx, dy) || 1;
     dx /= len; dy /= len;

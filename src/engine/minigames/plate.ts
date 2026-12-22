@@ -66,5 +66,5 @@ export function plateGame(g: Game, auto = false) {
       },
       update: () => {},
     };
-  }, { auto });
+  }, { auto, bg: 'check' });
 }

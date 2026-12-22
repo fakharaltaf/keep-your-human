@@ -34,6 +34,9 @@ export class Tray {
     ghost.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0.9 }, { transform: `translate(${dx * 0.5}px,${dy * 0.7}px) scale(1.2)`, opacity: 0.9, offset: 0.6 }, { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 0 }], { duration: 1400, easing: 'ease-in-out' }).onfinish = () => ghost.remove();
   }
 
+  /** Hide the tray while a mini-game or cinematic has the screen. */
+  hide(on: boolean) { this.el.classList.toggle('hidden', on || this.mode === 'hidden'); }
+
   markUsed(id: string) { this.el.querySelector(`[data-id="${id}"]`)?.classList.add('used'); }
 
   private button(id: string) {

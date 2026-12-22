@@ -41,5 +41,5 @@ export function candles(g: Game, age: number, auto = false) {
         for (const f of flames) if (f.on) flameG.moveTo(f.x, f.y - 10 - Math.sin(t * 12 + f.x) * 2).quadraticCurveTo(f.x + 7, f.y, f.x, f.y + 6).quadraticCurveTo(f.x - 7, f.y, f.x, f.y - 10 - Math.sin(t * 12 + f.x) * 2).fill(C.orangeL).stroke({ width: 2, color: C.ink });
       },
     };
-  }, { auto });
+  }, { auto, bg: 'party' });
 }

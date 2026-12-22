@@ -42,7 +42,7 @@ export function bottleGame(g: Game, night: number, auto = false) {
         if (good >= 6) { sfx.fanfare(); done(); }
       },
     };
-  }, { auto, dim: night ? 0.75 : 0.55 });
+  }, { auto, dim: night ? 0.75 : 0.55, bg: 'nursery' });
 }
 
 /** Chapter 18: hold each object up to a toilet-roll tube. Fits = high shelf. Does not fit = it can stay. */
@@ -60,7 +60,7 @@ export function tubeGame(g: Game, auto = false) {
     const startX = m.cx, startY = m.cy + m.h / 2 - 90;
     const nextObj = () => {
       if (i >= objs.length) { sfx.fanfare(); tip.text = 'Everything small is up high.'; setTimeout(done, 900); cur = null; return; }
-      cur = m.sprite(objs[i], small.has(objs[i]) ? 22 : 46);
+      cur = m.sprite(objs[i], small.has(objs[i]) ? 34 : 58);
       cur.position.set(startX, startY);
     };
     nextObj();
@@ -90,7 +90,7 @@ export function tubeGame(g: Game, auto = false) {
         crawl.ellipse(bx - 14, startY + 18, 12, 7).fill(C.blueL).stroke({ width: 2.5, color: C.ink });
       },
     };
-  }, { auto });
+  }, { auto, bg: 'playroom' });
 }
 
 /** Chapter 23: slide the coin under the pillow without waking him. */
@@ -148,7 +148,7 @@ export function coinGame(g: Game, auto = false) {
       up: () => { drag = false; g.hand.holding = false; },
       update: (dt) => { dark.clear(); dark.rect(0, 0, 1, 1); zz.y += Math.sin(performance.now() / 300) * dt * 6; },
     };
-  }, { auto, dim: 0.8 });
+  }, { auto, dim: 0.8, bg: 'night' });
 }
 
 /** Chapter 24 side effect: walk the dog, holding the lead between two giant fingers. */
@@ -183,5 +183,5 @@ export function dogWalkGame(g: Game, auto = false) {
         for (const f of flags) if (f.alpha === 1 && Math.hypot(f.x - dog.x, f.y - dog.y) < 36) { f.alpha = 0.4; got++; sfx.bark(); tip.text = `${got} / 3 flowers sniffed.`; if (got >= 3) { sfx.fanfare(); setTimeout(done, 800); } }
       },
     };
-  }, { auto });
+  }, { auto, bg: 'garden' });
 }

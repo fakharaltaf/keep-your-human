@@ -536,6 +536,7 @@ export class Game {
       if (this.state.time >= DAY.length) { this.state.time -= DAY.length; this.state.day++; }
     }
     this.cam.update(dt, this.world);
+    this.hand.fromSide = !!this.modal && this.storyPhase !== 'cinema' || (!!this.modal && !this.modal.handIn);
     this.hand.update(dt, this.cam.sw);
     const tip = this.cam.toWorld(this.hand.tipX, this.hand.tipY);
 

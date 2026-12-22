@@ -47,5 +47,5 @@ export function treadmillGame(g: Game, h: Human, auto = false) {
         if (flash.text && flash.alpha <= 0) flash.alpha = 1;
       },
     };
-  }, { auto });
+  }, { auto, bg: 'gym' });
 }

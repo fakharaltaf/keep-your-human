@@ -378,6 +378,9 @@ async function neighbourhood(st: Story) {
   const placed: string[] = st.g.humans.filter((h) => h.s.role === 'neighbour').map((h) => h.s.id);
   if (placed.length < 3) {
     g.tray.set('puzzle', cards.filter((c) => !placed.includes(c)), 'New humans');
+    // frame the next empty tank so the player always sees where a new human goes
+    const showNext = () => { const next = tanks.find((tk) => !tk.humans.length); if (next) { g.focusTank(next, 0.9); next.fx.label(0, -40, 'empty tank', C.yellow); void st.say('Drag a new human into this empty tank.'); } };
+    showNext();
     await new Promise<void>((resolve) => {
       const put = (id: string, target: Tank | null) => {
         const i = cards.indexOf(id);
@@ -391,6 +394,7 @@ async function neighbourhood(st: Story) {
         g.tray.set('puzzle', cards.filter((c) => !placed.includes(c)), 'New humans');
         g.save();
         if (placed.length >= 3) resolve();
+        else setTimeout(showNext, 1200);
       };
       g.hooks.drop = (t, def) => { if (cards.includes(def.id) && !placed.includes(def.id)) put(def.id, t); return true; };
       if (st.auto) for (const c of cards) if (!placed.includes(c)) put(c, null);

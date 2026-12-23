@@ -244,7 +244,14 @@ export class Game {
       this.cam.shake(Math.min(6, sp / 160));
       sfx.thud(Math.min(1, sp / 800));
     }
-    if (!it.labelled && !it.temp) { it.labelled = true; t.fx.label(it.x, it.y - it.def.h - 14, it.def.label); sfx.pop(); }
+    if (!it.labelled && !it.temp) {
+      it.labelled = true; t.fx.label(it.x, it.y - it.def.h - 14, it.def.label); sfx.pop();
+      // a new toy in free time: someone notices and goes to play with it
+      if (this.storyPhase === 'free' && it.def.use && it.grounded) {
+        const h = t.humans.filter((x) => !x.scripted && !x.busy && x.floor === it.floor && !x.stage.crawl).sort((a, b) => Math.abs(a.x - it.x) - Math.abs(b.x - it.x))[0];
+        if (h) { h.emote('exclaim', 1); h.mumble(2, 1.4); setTimeout(() => { if (!it.removed && !h.scripted) void h.goUse(it); }, 500); }
+      }
+    }
     if (it.grounded) this.save();
   }
 
@@ -438,7 +445,10 @@ export class Game {
     Object.assign(p, this.hit(w.x, w.y, (e.pointerType === 'touch' ? 18 : 6) / this.cam.zoom));
   }
 
+  private lastMouse = 0;
+
   private onMove(e: PointerEvent) {
+    if (e.pointerType === 'mouse') this.lastMouse = this.now;
     if (e.pointerType === 'mouse') this.hand.want = e.target === this.app.canvas || !!this.carry || (!!this.modal && e.target === this.app.canvas);
     const p = this.ptrs.get(e.pointerId);
     if (e.pointerType === 'mouse' || p || e.pointerId === this.carryPtr) { this.hand.x = e.clientX; this.hand.y = e.clientY; }
@@ -574,6 +584,8 @@ export class Game {
       if (this.state.time >= DAY.length) { this.state.time -= DAY.length; this.state.day++; }
     }
     this.cam.update(dt, this.world);
+    // on desktop, an idle hand retracts so it does not hide the tank
+    if (!this.carry && !this.modal && this.ptrs.size === 0 && this.lastMouse && this.now - this.lastMouse > 2.5) this.hand.want = false;
     this.hand.fromSide = !!this.modal && this.storyPhase !== 'cinema' || (!!this.modal && !this.modal.handIn);
     this.hand.update(dt, this.cam.sw);
     const tip = this.cam.toWorld(this.hand.tipX, this.hand.tipY);

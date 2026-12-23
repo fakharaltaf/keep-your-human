@@ -8,12 +8,13 @@ export class Narrator {
   private token = 0;
   speed = 1;
 
-  constructor() {
-    this.box.addEventListener('click', () => this.skip?.());
-  }
+  constructor() {}
 
   private show(text: string, who: 'guide' | 'alien') {
-    this.box.replaceChildren(sprite(who === 'guide' ? 'book' : 'alien'), el('span', { class: 'who', text: who === 'guide' ? 'Pet Care Guide' : 'You think' }), el('span', { text }));
+    // the caption lets taps through to the tank; only the small arrow skips
+    const next = el('button', { type: 'button', class: 'skip', 'aria-label': 'Next line', text: '›' });
+    next.addEventListener('click', (e) => { e.stopPropagation(); this.skip?.(); });
+    this.box.replaceChildren(sprite(who === 'guide' ? 'book' : 'alien'), el('span', { class: 'who', text: who === 'guide' ? 'Pet Care Guide' : 'You think' }), el('span', { text }), next);
     this.box.className = `panel show ${who === 'alien' ? 'alien' : ''}`;
   }
 

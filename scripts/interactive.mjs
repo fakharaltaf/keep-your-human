@@ -70,7 +70,7 @@ const tests = {
     return waitFree(4);
   },
   6: async () => {
-    await give('fan', 0, 60); await wait(1500);
+    await give('fan', 0, -20); await wait(1500);
     const sun = await ev(() => { const g = window.game, it = g.home.find('sun'), c = g.cam; return { x: c.sw / 2 + (it.x - c.x) * c.zoom, y: c.sh / 2 + (it.y - 10 - c.y) * c.zoom }; });
     await page.mouse.click(sun.x, sun.y); await wait(400);
     await page.$eval('#popover input[type=range]', (i) => { i.value = '1'; i.dispatchEvent(new Event('input')); });
@@ -103,7 +103,7 @@ const tests = {
     const kid = await ev(() => { const g = window.game, k = g.byRole('child'), c = g.cam; return { x: c.sw / 2 + (k.tank.x + k.x - c.x) * c.zoom, y: c.sh / 2 + (k.y - 20 * k.scale - c.y) * c.zoom }; });
     const nt = await ev(() => { const g = window.game, c = g.cam, t = g.tanks.find((x) => x.s.label === g.byRole('child').name && x.s.slot !== 0); return { x: c.sw / 2 + (t.x - c.x) * c.zoom, y: c.sh / 2 + (0 - c.y) * c.zoom }; });
     await dragTo(kid, nt, 30);
-    for (let i = 0; i < 40; i++) { if ((await ev(() => window.game.state.chapter)) >= 29) return true; await wait(1000); }
+    for (let i = 0; i < 40; i++) { if ((await ev(() => window.game.state.chapter)) >= 29) return true; if (await page.$('.modal .primary')) await page.click('.modal .primary').catch(() => {}); await wait(1000); }
     return false;
   },
 };

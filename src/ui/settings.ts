@@ -24,7 +24,7 @@ export async function openSettings(): Promise<boolean> {
   motion.addEventListener('change', () => { settings.reducedMotion = motion.checked; saveSettings(); });
   const r = await dialog<'close' | 'reset'>({
     title: 'Settings',
-    body: [range('Music', 'music'), range('Sound', 'sound'), el('label', {}, el('b', { text: 'Text size ' }), size), el('p', {}, el('label', {}, el('b', { text: 'Narration speed ' }), narr), el('br'), el('small', { text: 'Tip: tap a caption to skip it.' })), el('p', {}, el('label', {}, motion, el('b', { text: ' Reduced motion (no shake, no zoom pops)' })))],
+    body: [range('Music', 'music'), range('Sound', 'sound'), el('label', {}, el('b', { text: 'Text size ' }), size), el('p', {}, el('label', {}, el('b', { text: 'Narration speed ' }), narr), el('br'), el('small', { text: 'Tip: the › on a caption skips it.' })), el('p', {}, el('label', {}, motion, el('b', { text: ' Reduced motion (no shake, no zoom pops)' })))],
     buttons: [{ label: 'Reset save…', value: 'reset', danger: true }, { label: 'Close', value: 'close', primary: true }],
     closeValue: 'close',
   });

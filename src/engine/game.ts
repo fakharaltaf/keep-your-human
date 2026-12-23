@@ -555,6 +555,8 @@ export class Game {
     tick();
   }
 
+  get isCarrying() { return !!this.carry; }
+
   focusTank(t: Tank, mult = 1) { this.cam.focus(t.x, VIEW.cy, mult); }
   focusHuman(h: Human, mult = 1.8) { if (h.tank) this.cam.focus(h.tank.x + h.x, h.y - 30, mult); }
 

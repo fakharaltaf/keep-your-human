@@ -99,7 +99,7 @@ export const SCRIPTS1: Record<number, Script> = {
     solved: async (st) => {
       const t = st.home, m = st.main;
       const pz = t.items.find((i) => i.def.id === 'pizza');
-      if (pz) { await m.walkTo(clamp(pz.x - 12, WALK.x0, WALK.x1)); m.dir = 1; await m.perform('eat'); t.removeItem(pz, false); m.emote('heart'); }
+      if (pz) await m.goUse(pz);
       for (const id of ['kibble']) { const k = t.find(id); if (k) t.removeItem(k); }
     },
     week: (st, k) => {

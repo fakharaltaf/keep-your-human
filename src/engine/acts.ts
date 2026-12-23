@@ -233,7 +233,13 @@ export function useAct(h: Human, item: Item, done: () => void): Act {
       let bite = 0;
       return A('eat', 3.6, (t) => ({ p: pose({ aR: [2.0 + 0.35 * sin(t * 8), 2.3], lean: 0.05 }), f: { mouth: sin(t * 8) > 0 ? 'o' : 'line' } }), {
         start: claim,
-        tick: (t) => { item.eaten = Math.min(1, t / 3.6); if (t > bite) { bite = t + 0.6; sfx.nom(); h.tank?.fx.crumbs(h.x + h.dir * 5, h.y - 38, 0xf4aa41); } },
+        tick: (t) => {
+          // the food is in his hand, near his mouth, and gets smaller with each bite
+          const p = h.handPos();
+          item.x = p.x + h.dir * 2; item.y = p.y + item.def.h * 0.5; item.grounded = true;
+          item.eaten = Math.min(1, t / 3.6);
+          if (t > bite) { bite = t + 0.6; sfx.nom(); h.tank?.fx.crumbs(h.x + h.dir * 5, h.y - 38 * h.scale, 0xf4aa41); }
+        },
         end: () => { free(); if (item.eaten >= 1) { h.tank?.removeItem(item, false); h.emote('heart'); } },
       });
     }

@@ -8,7 +8,7 @@ import { button, el } from '../../ui/dom';
 import { sfx, unlockAudio } from '../audio';
 import { music } from '../music';
 import type { Story } from './runner';
-import { wait } from '../util';
+import { tween, wait } from '../util';
 
 /** Title screen: a pet store shelf. Tap a human to adopt him, then name him. */
 export async function titleScreen(st: Story) {
@@ -150,7 +150,24 @@ export async function titleScreen(st: Story) {
   g.hud.hidden(false);
   const s = st.s;
   s.started = true;
-  g.spawnHuman({ id: 'h1', name, look: { ...STORE[i] }, stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -60, floor: 0, traits: [], role: 'main', outfit: 'basic', gen: 1 });
+  const h = g.spawnHuman({ id: 'h1', name, look: { ...STORE[i] }, stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -60, floor: 0, traits: [], role: 'main', outfit: 'basic', gen: 1 });
   g.home.setLabel(name);
   g.save();
+  if (st.auto) return;
+  // the hand carries him home and drops him into the bare tank
+  g.focusTank(g.home);
+  h.scripted++;
+  h.pickUp();
+  const c = g.cam;
+  g.hand.want = true; g.hand.holding = true;
+  await tween(1.4, (k) => {
+    const wx = -60, wy = -260 + k * 150;
+    h.holdAt(wx, wy + 34, Math.sin(k * 9) * 300);
+    g.hand.x = c.sw / 2 + (wx - c.x) * c.zoom; g.hand.y = c.sh / 2 + (wy - c.y) * c.zoom;
+  });
+  g.hand.holding = false;
+  h.drop(0, 0);
+  await wait(1.6);
+  h.scripted--;
+  await st.say(`This is ${name}. ${name} lives in a tank on your shelf now.`);
 }

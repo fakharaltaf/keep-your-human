@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { STORE } from '../../data/looks';
+import { chapter } from '../../data/chapters';
 import { drawHuman, pose } from '../../art/humanArt';
 import { C } from '../../art/palette';
 import { EMPTY_NEEDS } from '../state';
@@ -18,7 +19,10 @@ export async function titleScreen(st: Story) {
   g.tray.set('hidden');
   g.storyPhase = 'cinema';
   if (st.s.started) {
-    title.replaceChildren(el('h1', {}, 'Keep Your Human', el('small', { text: st.s.chapter > 28 ? `Generation ${st.s.generation}` : st.s.chapter >= 15 ? 'Part 2: Growing Up' : 'A pet care guide' })), el('div', { class: 'row' }, button('Continue', () => res?.(), 'btn primary')));
+    const ch = chapter(st.s.chapter);
+    const where = st.s.chapter > 28 ? `Generation ${st.s.generation}` : `Chapter ${st.s.chapter}${ch ? ` · ${ch.title}` : ''}`;
+    const who = g.byRole('main')?.name ?? '';
+    title.replaceChildren(el('h1', {}, 'Keep Your Human', el('small', { text: st.s.chapter > 28 ? 'Generations' : st.s.chapter >= 15 ? 'Part 2: Growing Up' : 'A pet care guide' })), el('div', { class: 'row', style: 'flex-direction:column;align-items:center;gap:6px' }, el('div', { class: 'hint', text: `${where} · Day ${st.s.day}${who ? ` · ${who}` : ''}` }), button('Continue', () => res?.(), 'btn primary')));
     title.className = 'show';
     let res: (() => void) | null = null;
     await new Promise<void>((r) => { res = r; if (st.auto) r(); });

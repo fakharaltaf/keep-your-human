@@ -184,9 +184,10 @@ export class Story {
       tank.overlay.addChild(ring);
       let k = 0;
       const tick = () => {
-        if (tappedClue || ring.destroyed || g.storyPhase !== 'puzzle') { if (!ring.destroyed) ring.destroy(); return; }
+        if (tappedClue || wrongs > 0 || ring.destroyed || g.storyPhase !== 'puzzle') { if (!ring.destroyed) ring.destroy(); return; }
         k += 1 / 60;
         ring.clear();
+        if (busy) { requestAnimationFrame(tick); return; }
         const r = 24 + Math.sin(k * 4) * 3;
         ring.circle(subject.x, subject.y - 24 * subject.scale, r).stroke({ width: 3, color: C.yellow, alpha: 0.85 });
         ring.circle(subject.x, subject.y - 24 * subject.scale, r + 5).stroke({ width: 1.5, color: C.ink, alpha: 0.5 });

@@ -45,7 +45,7 @@ export async function playGag(c: GagCtx, steps: GagStep[]) {
 
 function fx(c: GagCtx, kind: string) {
   const h = c.subject, t = c.tank, hp = h.headPos();
-  if (kind === 'snow') t.fx.burst(spriteOf(c.def), hp.x, TANK.innerTop + 10, 10, 6, 60);
+  if (kind === 'snow') for (let i = 0; i < 3; i++) setTimeout(() => t.fx.burst(spriteOf(c.def), hp.x + (Math.random() - 0.5) * 20, hp.y - 40, 6, 6, 30), i * 250);
   else if (kind === 'smoke') t.fx.poof(hp.x, hp.y);
   else if (kind === 'notes') t.fx.burst('note', hp.x, hp.y - 6, 6, 8, 30);
   else if (kind === 'sparkle') t.fx.burst('sparkle', hp.x, hp.y, 6, 8, 30);

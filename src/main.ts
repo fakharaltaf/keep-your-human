@@ -21,6 +21,8 @@ import { music } from './engine/music';
 import { crack } from './ui/overlays';
 
 loadSettings();
+// offline play once installed (production builds only, so dev reloads stay fresh)
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {});
 const app = new Application();
 await app.init({ resizeTo: window, background: '#8967aa', antialias: true, autoDensity: true, resolution: Math.min(devicePixelRatio, 2) });
 document.body.prepend(app.canvas);

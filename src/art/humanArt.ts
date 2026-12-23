@@ -48,8 +48,16 @@ function hair(g: Graphics, hx: number, hy: number, R: number, tilt: number, look
   const st = look.hairStyle;
   const ln = { width: OUT, color: K, join: 'round' as const };
   if (back) {
-    if (st === 'long') g.roundRect(hx - R - 0.6, hy - 2, R * 1.3, R * 1.75, 3).fill(look.hair).stroke(ln);
-    if (st === 'bun') g.circle(hx - R * 0.75, hy - R * 0.8, R * 0.45).fill(look.hair).stroke(ln);
+    // long hair falls behind the head to the shoulders, with a soft wavy end
+    if (st === 'long') {
+      g.moveTo(hx - R * 0.2, hy - R * 0.9)
+        .quadraticCurveTo(hx - R * 1.35, hy - R * 0.4, hx - R * 1.2, hy + R * 1.6)
+        .quadraticCurveTo(hx - R * 0.9, hy + R * 2.0, hx - R * 0.6, hy + R * 1.7)
+        .quadraticCurveTo(hx - R * 0.3, hy + R * 2.05, hx, hy + R * 1.5)
+        .lineTo(hx + R * 0.1, hy)
+        .closePath().fill(look.hair).stroke(ln);
+    }
+    if (st === 'bun') g.circle(hx - R * 0.75, hy - R * 0.85, R * 0.48).fill(look.hair).stroke(ln);
     return;
   }
   if (st === 'bald') {
@@ -60,22 +68,25 @@ function hair(g: Graphics, hx: number, hy: number, R: number, tilt: number, look
     g.moveTo(hx, hy - R).quadraticCurveTo(hx + 2.5, hy - R - 3.5, hx + 1, hy - R - 1).stroke({ width: 1.4, color: look.hair, cap: 'round' });
     return;
   }
-  const a0 = Math.PI * 0.9 + tilt * 0.3, a1 = Math.PI * 1.82 + tilt * 0.3;
+  const t = tilt * 0.3;
+  const a0 = Math.PI * 0.86 + t, a1 = Math.PI * 1.86 + t;
   const rr = R + 0.4;
-  const sx = hx + Math.cos(a0) * rr, sy = hy + Math.sin(a0) * rr;
+  const P = (a: number, r = rr) => [hx + Math.cos(a) * r, hy + Math.sin(a) * r] as const;
+  const [sx, sy] = P(a0);
+  g.moveTo(sx, sy);
   if (st === 'spiky') {
-    g.moveTo(sx, sy);
-    for (let i = 0; i <= 6; i++) {
-      const a = a0 + ((a1 - a0) * i) / 6, out = i % 2 ? rr + 2.6 : rr;
-      g.lineTo(hx + Math.cos(a) * out, hy + Math.sin(a) * out);
-    }
-    g.quadraticCurveTo(hx + 0.5, hy - 1.5 + tilt, sx, sy).fill(look.hair).stroke(ln);
-    return;
-  }
-  g.moveTo(sx, sy).arc(hx, hy, rr, a0, a1).quadraticCurveTo(hx + 0.5, hy - 1.5 + tilt, sx, sy).fill(look.hair).stroke(ln);
-  if (st === 'curly') for (let i = 0; i < 5; i++) {
-    const a = a0 + ((a1 - a0) * (i + 0.5)) / 5;
-    g.circle(hx + Math.cos(a) * rr, hy + Math.sin(a) * rr, 1.9).fill(look.hair).stroke(ln);
+    for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; const [x, y] = P(a, i % 2 ? rr + 2.6 : rr); g.lineTo(x, y); }
+  } else g.arc(hx, hy, rr, a0, a1);
+  // a fringe with a few tips, stopping above the eyes, then back over the ear
+  const fy = hy - R * 0.32 + tilt;
+  g.lineTo(hx + R * 0.66, fy).lineTo(hx + R * 0.52, hy - R * 0.5 + tilt).lineTo(hx + R * 0.36, fy + 0.4).lineTo(hx + R * 0.18, hy - R * 0.48 + tilt)
+    .quadraticCurveTo(hx - R * 0.25, hy - R * 0.2 + tilt, hx - R * 0.42, hy + R * 0.12)
+    .quadraticCurveTo(hx - R * 0.7, hy + R * 0.35, sx, sy)
+    .closePath().fill(look.hair).stroke(ln);
+  if (st === 'long') g.moveTo(hx - R * 0.42, hy + R * 0.1).quadraticCurveTo(hx - R * 0.5, hy + R * 0.7, hx - R * 0.25, hy + R * 1.15).stroke({ width: 2.4 + OUT * 2, color: K, cap: 'round' }).moveTo(hx - R * 0.42, hy + R * 0.1).quadraticCurveTo(hx - R * 0.5, hy + R * 0.7, hx - R * 0.25, hy + R * 1.15).stroke({ width: 2.4, color: look.hair, cap: 'round' });
+  if (st === 'curly') for (let i = 0; i < 6; i++) {
+    const [x, y] = P(a0 + ((a1 - a0) * (i + 0.5)) / 6);
+    g.circle(x, y, 2).fill(look.hair).stroke(ln);
   }
 }
 

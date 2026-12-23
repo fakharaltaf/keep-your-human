@@ -1,5 +1,6 @@
+import { drawFigure } from '../../art/rig';
 import type { Sprite } from 'pixi.js';
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { C } from '../../art/palette';
 import { sfx } from '../audio';
 import type { Game } from '../game';
@@ -57,7 +58,7 @@ export function tubeGame(g: Game, auto = false) {
     const shelfT = m.text('HIGH SHELF: 0', 16, C.blueD); shelfT.position.set(m.cx - m.w / 4, m.cy - m.h / 2 + 80);
     const floorT = m.text('CAN STAY: 0', 16, C.green); floorT.position.set(m.cx + m.w / 4, m.cy - m.h / 2 + 80);
     const tip = m.text('Drag each thing onto the tube.', 14, 0x5a4a20); tip.position.set(m.cx, m.cy + m.h / 2 - 30);
-    const crawl = new Graphics(); m.root.addChild(crawl);
+    const crawl = new Container(); m.root.addChild(crawl);
     let i = 0, cur: Sprite | null = null, dragging = false, nShelf = 0, nFloor = 0, babyX = 0, anim = 0;
     const startX = m.cx, startY = m.cy + m.h / 2 - 90;
     const nextObj = () => {
@@ -87,7 +88,7 @@ export function tubeGame(g: Game, auto = false) {
         babyX = Math.min(1, babyX + dt * 0.03);
         if (babyX >= 1) { babyX = 0.3; tip.text = 'Caught him! Keep going.'; sfx.squish(); }
         const bx = m.cx - m.w / 2 + 40 + babyX * (m.w * 0.36);
-        drawHuman(crawl, CRAWL(anim * 1.5), { eyes: 'open', mouth: 'o' }, { skin: C.skin, hair: C.brown, shirt: C.blueL, pants: C.blueL, shoe: C.blueL, hairStyle: 'tuft' }, { head: 1.6, outfit: 'sleepsuit' });
+        drawFigure(crawl, CRAWL(anim * 1.5), { eyes: 'open', mouth: 'o' }, { skin: C.skin, hair: C.brown, shirt: C.blueL, pants: C.blueL, shoe: C.blueL, hairStyle: 'tuft', char: 'femalePerson' }, { head: 1.6, outfit: 'sleepsuit' });
         crawl.position.set(bx, startY + 22);
         crawl.scale.set(1.5);
       },

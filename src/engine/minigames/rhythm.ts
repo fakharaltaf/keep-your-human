@@ -1,4 +1,5 @@
-import { Graphics } from 'pixi.js';
+import { drawFigure } from '../../art/rig';
+import { Container, Graphics } from 'pixi.js';
 import { drawHuman, type Look } from '../../art/humanArt';
 import { RUN } from '../acts';
 import { C } from '../../art/palette';
@@ -10,7 +11,7 @@ import { runMinigame } from './common';
 /** Chapter 9: tap in rhythm. Each good tap is a few more minutes on the treadmill. */
 export function treadmillGame(g: Game, h: Human, auto = false) {
   return runMinigame(g, 'Treadmill: tap on the beat', (m, done) => {
-    const track = new Graphics(), runner = new Graphics(), beats = new Graphics();
+    const track = new Graphics(), runner = new Container(), beats = new Graphics();
     m.root.addChild(track, beats, runner);
     const y = m.cy + 70, x0 = m.cx - m.w / 2 + 30, x1 = m.cx + m.w / 2 - 30, hitX = m.cx;
     track.roundRect(x0, y - 22, x1 - x0, 44, 22).fill(0xefe4c4).stroke({ width: 3, color: C.ink });
@@ -40,7 +41,7 @@ export function treadmillGame(g: Game, h: Human, auto = false) {
         dots = dots.filter((d) => x0 + (t - d) * travel < x1);
         beats.clear();
         for (const d of dots) beats.circle(x0 + (t - d) * travel, y, 12).fill(C.redL).stroke({ width: 3, color: C.ink });
-        drawHuman(runner, RUN(ph), { eyes: 'open', mouth: speed > 1.5 ? 'smile' : 'o' }, h.s.look as Look, { head: 1, outfit: (h.s.outfit as never) || 'basic' });
+        drawFigure(runner, RUN(ph), { eyes: 'open', mouth: speed > 1.5 ? 'smile' : 'o' }, h.s.look as Look, { head: 1, outfit: (h.s.outfit as never) || 'basic' });
         runner.position.set(m.cx, m.cy - 20);
         runner.scale.set(2.6);
         flash.alpha = Math.max(0, flash.alpha - dt);

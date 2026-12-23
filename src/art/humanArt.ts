@@ -4,7 +4,7 @@ import { C } from './palette';
 export type Limb = [number, number]; // [upper angle, lower angle relative to upper]; 0 = straight down, + = forward
 export interface Pose { lean: number; crouch: number; head: number; aL: Limb; aR: Limb; lL: Limb; lR: Limb; hop: number }
 export interface Face { eyes: 'open' | 'closed' | 'wide' | 'sad'; mouth: 'line' | 'o' | 'smile' | 'frown' | 'open' }
-export interface Look { skin: number; hair: number; shirt: number; pants: number; shoe: number; hairStyle: string }
+export interface Look { skin: number; hair: number; shirt: number; pants: number; shoe: number; hairStyle: string; char?: string }
 export type Outfit = 'basic' | 'warm' | 'sleepsuit' | 'overalls' | 'shorts' | 'hoodie' | 'cardigan';
 export interface Extras { head: number; outfit: Outfit; belly?: number; fever?: number; icicle?: boolean; glasses?: boolean; bucket?: boolean; fluff?: boolean; tape?: boolean; dogcoat?: boolean; blanketCape?: boolean; phone?: boolean }
 

@@ -2,7 +2,8 @@ import { Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
 import { HUMAN, PHYS, WALK } from '../data/config';
 import type { Emote } from '../data/items';
 import { stageById } from '../data/stages';
-import { blend, drawHuman, pose, type Extras, type Face, type Look, type Pose } from '../art/humanArt';
+import { blend, pose, type Extras, type Face, type Look, type Pose } from '../art/humanArt';
+import { drawFigure } from '../art/rig';
 import { C } from '../art/palette';
 import { findPath, type Spot } from './nav';
 import { sfx } from './audio';
@@ -27,7 +28,7 @@ export class Human {
   state: State = 'idle';
   extras: Partial<Extras> = {};
   scripted = 0; // > 0 while the story drives him; no free will
-  private g = new Graphics();
+  private g = new Container(); // holds the character rig
   private cur = pose(); private face: Face = { eyes: 'open', mouth: 'line' };
   private act: Act | null = null; private actT = 0; private actDone: (() => void) | null = null;
   private path: Spot[] = []; private arrive: ((ok: boolean) => void) | null = null; private walkPhase = 0;
@@ -430,7 +431,7 @@ export class Human {
     this.view.scale.set(this.dir * sc * (1 - this.squash * 0.5) * spinK, sc * (1 + this.squash));
     const st = this.stage;
     const outfit = st.id === 'adult' ? (this.s.outfit as Extras['outfit']) || 'basic' : st.outfit;
-    drawHuman(this.g, this.cur, this.face, this.s.look as Look, { head: st.head, outfit, ...this.extras, ...extra });
+    drawFigure(this.g, this.cur, this.face, this.s.look as Look, { head: st.head, outfit, ...this.extras, ...extra });
 
     const headY = this.rot ? this.y + this.yOff - 12 : this.y + this.yOff - (held ? 52 : 54) * sc - (st.head - 1) * 8 * sc + this.cur.hop * sc;
     const headX = this.rot ? this.x - 42 * sc : this.x;

@@ -1,3 +1,4 @@
+import { drawFigure } from '../../art/rig';
 import { Container, Graphics, Text } from 'pixi.js';
 import { STAIRS, TANK, UPPER, WALK } from '../../data/config';
 import { ITEMS } from '../../data/items';
@@ -518,8 +519,8 @@ function insideView(st: Story) {
   // the humans in the foreground, hands to their eyes like binoculars
   const humans = g.humans.slice(0, 6);
   humans.forEach((hm, i) => {
-    const f = new Graphics();
-    drawHuman(f, pose({ aL: [2.1, 2.5], aR: [2.15, 2.45], head: -0.4 }), { eyes: 'closed', mouth: 'line' }, hm.s.look as Look, { head: 1, outfit: (hm.s.outfit as never) || 'basic' });
+    const f = new Container();
+    drawFigure(f, pose({ aL: [2.1, 2.5], aR: [2.15, 2.45], head: -0.4 }), { eyes: 'closed', mouth: 'line' }, hm.s.look as Look, { head: 1, outfit: (hm.s.outfit as never) || 'basic' });
     const n = Math.max(1, humans.length - 1);
     f.scale.set(i < humans.length / 2 ? 2.4 : -2.4, 2.4);
     f.position.set(w * (humans.length === 1 ? 0.5 : 0.15 + (0.7 * i) / n), h - 34);

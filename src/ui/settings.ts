@@ -29,7 +29,7 @@ export async function openSettings(): Promise<boolean> {
     closeValue: 'close',
   });
   if (r === 'credits') {
-    await dialog({ title: 'Credits', body: ['Keep Your Human. Design, code, sound and music: made for you, in code.', el('p', {}, 'Item and emote art: ', el('a', { href: './sprites/OPENMOJI-LICENSE.txt', target: '_blank', rel: 'noopener', text: 'OpenMoji' }), ' (CC BY-SA 4.0), the open-source emoji project. Extra items drawn in the same style.'), 'Font: Fredoka (SIL Open Font License).', 'Built with PixiJS, Vite and TypeScript.'], buttons: [{ label: 'Close', value: 0, primary: true }] });
+    await dialog({ title: 'Credits', body: ['Keep Your Human. Design, code, sound and music: made for you, in code.', el('p', {}, 'Item and emote art: ', el('a', { href: './sprites/OPENMOJI-LICENSE.txt', target: '_blank', rel: 'noopener', text: 'OpenMoji' }), ' (CC BY-SA 4.0), the open-source emoji project. Extra items drawn in the same style.'), el('p', {}, 'Characters: ', el('a', { href: 'https://kenney.nl', target: '_blank', rel: 'noopener', text: 'Kenney' }), ' Toon Characters (CC0), with outlines added.'), 'Font: Fredoka (SIL Open Font License).', 'Built with PixiJS, Vite and TypeScript.'], buttons: [{ label: 'Close', value: 0, primary: true }] });
     return false;
   }
   if (r !== 'reset') return false;

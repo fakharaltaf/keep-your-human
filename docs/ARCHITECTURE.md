@@ -5,7 +5,7 @@ These notes are the map for whoever continues the build. Game data lives in `src
 ## Art
 - Items and emotes are OpenMoji SVGs (CC BY-SA 4.0). Items OpenMoji lacks are hand-written SVGs in `art/custom/*.svg`, drawn in the same style (72×72 viewBox, 2px black outline, OpenMoji palette). `scripts/make-custom-art.py` generates them.
 - `src/data/sprites.json` maps a sprite name to an OpenMoji hex code or `custom:<file>`. Run `npm run sprites` to crop them into `public/sprites/`.
-- The human (`art/humanArt.ts`: stages, hairstyles, outfits), alien hand, alien face, tank, house rooms and alien bedroom are drawn in code with the palette in `art/palette.ts`.
+- Humans are Kenney's Toon Characters (CC0): body parts imported with a baked black outline (`scripts/import-kenney.mjs` → `public/chars/`) and mounted on our pose skeleton in `art/rig.ts` (`drawFigure`), so every act/pose still works. `art/humanArt.ts` keeps the Pose/Face types (and the old vector human, unused). The alien hand, alien face, tank, house rooms and alien bedroom are drawn in code with the palette in `art/palette.ts`.
 
 ## World
 - World units: a tank's inside is about 300 wide and 250 tall. An adult human is 47 tall.

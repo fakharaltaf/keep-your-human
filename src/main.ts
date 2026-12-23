@@ -5,6 +5,7 @@ import '@fontsource/fredoka/700.css';
 import { Application, Assets } from 'pixi.js';
 import spriteList from './data/sprites.json';
 import { Game } from './engine/game';
+import { charAssets } from './art/rig';
 import { Story } from './engine/story/runner';
 import { SCRIPTS1 } from './engine/story/scripts1';
 import { SCRIPTS2 } from './engine/story/scripts2';
@@ -30,6 +31,7 @@ document.body.prepend(app.canvas);
 await Promise.all([
   document.fonts.load('700 20px Fredoka'),
   Assets.load(Object.keys(spriteList).map((alias) => ({ alias, src: `${import.meta.env.BASE_URL}sprites/${alias}.svg`, data: { resolution: 2 } }))),
+  Assets.load(charAssets()),
 ]);
 
 const game = new Game(app);
@@ -77,7 +79,7 @@ if (params.has('debug') || import.meta.env.DEV) {
   const problems = validateData((n) => !probe || reaction(probe, n).name === n || ['shrug'].includes(n));
   for (const p of problems) console.error(`[data] ${p}`);
 }
-if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { clock, __art: { PIXI: await import('pixi.js'), art: await import('./art/humanArt'), acts: await import('./engine/acts') }, game, story, debugJump: (n: number) => { game.suppressSave = true; writeSave(prepareState(game.state, n)); location.reload(); } });
+if (params.has('debug') || import.meta.env.DEV) Object.assign(window, { clock, __art: { PIXI: await import('pixi.js'), art: await import('./art/humanArt'), rig: await import('./art/rig'), acts: await import('./engine/acts') }, game, story, debugJump: (n: number) => { game.suppressSave = true; writeSave(prepareState(game.state, n)); location.reload(); } });
 await wait(0.1);
 music.setLayers(Math.min(6, 1 + game.home.s.rooms.length));
 void story.run();

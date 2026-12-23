@@ -169,3 +169,5 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: 
 .summary .stat { border: 3px solid #000; border-radius: 12px; background: #fff; padding: 8px; text-align: center; }
 .summary .stat b { display: block; font-size: 1.6em; }
 .summary .stat span { font-size: .8em; font-weight: 600; }
+.swatches.chars button { width: 64px; height: 64px; border-radius: 14px; background: #fff; padding: 4px; }
+.swatches.chars img { width: 100%; height: 100%; object-fit: contain; }

@@ -7,7 +7,7 @@ export type RoomId = 'kitchen' | 'bedroom' | 'upstairs' | 'closet' | 'bathroom' 
 export type StageId = 'baby' | 'toddler' | 'kid' | 'teen' | 'adult' | 'elder';
 export type Phase = 'intro' | 'puzzle' | 'free';
 
-export interface LookSave { skin: number; hair: number; shirt: number; pants: number; shoe: number; hairStyle: string }
+export interface LookSave { skin: number; hair: number; shirt: number; pants: number; shoe: number; hairStyle: string; char?: string }
 export interface DrawingSave { gift: string; trust: number; seed: number }
 export interface HumanSave {
   id: string; name: string; look: LookSave; stage: StageId; age: number;

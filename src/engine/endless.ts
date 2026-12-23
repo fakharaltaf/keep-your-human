@@ -1,3 +1,4 @@
+import { drawFigure } from '../art/rig';
 import { Container, Graphics, Text } from 'pixi.js';
 import { DAY, ENDLESS, TANK, WALK } from '../data/config';
 import { COLLECTIBLES, EVENTS, HUMAN_NAMES, SHOP, TRAIT_IDS } from '../data/endless';
@@ -200,8 +201,8 @@ export function drawFamilyTree(g: Game) {
     const members = fam.filter((f) => f.gen === gn);
     members.forEach((m, i) => {
       const x = (W / (members.length + 1)) * (i + 1), y = row * rowH + 50;
-      const fig = new Graphics();
-      drawHuman(fig, pose(), { eyes: 'open', mouth: 'smile' }, m.look as Look, { head: 1.2, outfit: 'basic' });
+      const fig = new Container();
+      drawFigure(fig, pose(), { eyes: 'open', mouth: 'smile' }, m.look as Look, { head: 1.2, outfit: 'basic' });
       fig.scale.set(1.3); fig.position.set(x - (m.drawing ? 24 : 0), y + 30);
       root.addChild(fig);
       const name = new Text({ text: m.name, style: { fontFamily: 'Fredoka', fontWeight: '700', fontSize: 14, fill: C.ink }, resolution: 2 });

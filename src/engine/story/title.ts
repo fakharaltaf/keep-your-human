@@ -1,3 +1,4 @@
+import { drawFigure } from '../../art/rig';
 import { Container, Graphics, Text } from 'pixi.js';
 import { STORE } from '../../data/looks';
 import { chapter } from '../../data/chapters';
@@ -41,7 +42,7 @@ export async function titleScreen(st: Story) {
   const bg = new Graphics();
   const fg = new Graphics();
   const names = ['Bob', 'Kai', 'Robin', 'Sam'];
-  const cages: { box: Graphics; fig: Graphics; x: number; y: number; w: number; h: number; look: (typeof STORE)[number]; phase: number; tag: Text }[] = [];
+  const cages: { box: Graphics; fig: Container; x: number; y: number; w: number; h: number; look: (typeof STORE)[number]; phase: number; tag: Text }[] = [];
   scene.addChild(bg);
   const sign = new Text({ text: 'HUMANS', style: { fontFamily: 'Fredoka', fontWeight: '700', fontSize: 54, fill: C.yellow, stroke: { color: C.ink, width: 8, join: 'round' }, letterSpacing: 4 }, resolution: 2 });
   sign.anchor.set(0.5);
@@ -50,7 +51,7 @@ export async function titleScreen(st: Story) {
   const fine = new Text({ text: '*not true', style: { fontFamily: 'Fredoka', fontWeight: '600', fontSize: 11, fill: C.white, stroke: { color: C.ink, width: 3 } }, resolution: 2 });
   fine.anchor.set(0.5);
   for (const [i, look] of STORE.entries()) {
-    const box = new Graphics(), fig = new Graphics();
+    const box = new Graphics(), fig = new Container();
     const tag = new Text({ text: names[i], style: { fontFamily: 'Fredoka', fontWeight: '700', fontSize: 13, fill: C.ink }, resolution: 2 });
     tag.anchor.set(0.5);
     scene.addChild(box, fig, tag);
@@ -138,7 +139,7 @@ export async function titleScreen(st: Story) {
             : hov ? pose({ aR: [2.7, 0.5 + 0.5 * Math.sin(t * 14)], aL: [0.4, 0.3], head: -0.5, hop: -Math.abs(Math.sin(t * 7)) * 1.5 })
             : Math.floor(t / 3 + c.phase) % 4 === 0 ? pose({ aR: [1.55, -0.2 + 0.35 * Math.sin(t * 18)], lean: 0.1 })
             : pose({ lean: 0.05 * Math.sin(t + c.phase), head: 0.2 * Math.sin(t * 0.7 + c.phase), aL: [0.2, 0.2], aR: [-0.1, 0.2] });
-          drawHuman(c.fig, p, { eyes: hov || chosen === i ? 'wide' : Math.sin(t * 2 + i) > 0.97 ? 'closed' : 'open', mouth: hov || chosen === i ? 'smile' : 'line' }, c.look, { head: 1, outfit: 'basic' });
+          drawFigure(c.fig, p, { eyes: hov || chosen === i ? 'wide' : Math.sin(t * 2 + i) > 0.97 ? 'closed' : 'open', mouth: hov || chosen === i ? 'smile' : 'line' }, c.look, { head: 1, outfit: 'basic' });
           c.fig.position.set(c.x, c.y - 14);
           c.fig.scale.set(s * (c.x < W() / 2 ? 1 : -1), s);
         });

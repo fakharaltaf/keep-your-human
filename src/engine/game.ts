@@ -679,7 +679,7 @@ export class Game {
     this.face.view.x = t.x;
     this.face.target = 1;
     this.face.lookX = lookAt ? clamp(lookAt.x / 150, -1, 1) : 0;
-    this.faceT = secs;
+    this.faceT = secs ? Math.max(secs, 2.6) : 0;
     if (secs) sfx.whoosh();
   }
   hideFace() { this.face.target = 0; this.faceT = 0; }

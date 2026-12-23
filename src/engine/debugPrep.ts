@@ -12,7 +12,8 @@ export function prepareState(s: Save, n: number): Save {
   const home = s.tanks.find((t) => t.slot === 0) ?? (s.tanks[0] = newTank(0));
   const human = (id: string, role: string, extra: Partial<HumanSave> = {}): HumanSave => {
     let h = s.humans.find((x) => x.id === id);
-    if (!h) { h = { id, name: role === 'main' ? 'Bob' : role === 'friend' ? 'Dot' : 'Pip', look: role === 'main' ? { ...STORE[0] } : randomLook(), stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -40, floor: 0, traits: [], role, outfit: 'basic', gen: 1 }; s.humans.push(h); }
+    if (!h) { h = { id, name: role === 'main' ? 'Bob' : role === 'friend' ? 'Dot' : 'Pip', look: role === 'main' ? { ...STORE[0] } : randomLook(), stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -40, floor: 0, traits: [], role, outfit: 'basic', gen: 1, pronoun: role === 'friend' ? 'they' : 'he' }; s.humans.push(h); }
+    h.pronoun ??= role === 'friend' ? 'they' : 'he';
     Object.assign(h, extra);
     return h;
   };
@@ -27,7 +28,7 @@ export function prepareState(s: Save, n: number): Save {
   home.rooms = rooms;
   const items: ItemSave[] = [];
   const add = (id: string, on?: number) => { const d = ITEMS[id]; items.push({ id, x: d.spot?.x ?? 0, floor: d.spot?.floor ?? 0, on }); };
-  if (n > 2) { add('stove'); add('table'); }
+  if (n > 2) { add('stove'); add('table'); items.push({ id: 'chair', x: -104, floor: 0 }); }
   if (n > 3) add('bed');
   if (n > 4) { add('switch', 1); add('moon'); }
   if (n > 5) add('sun', 1);

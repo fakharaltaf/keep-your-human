@@ -365,8 +365,8 @@ export class Human {
 
   async goUse(item: Item, onDone?: () => void) {
     const use = item.def.use;
-    const side = item.x >= this.x ? -1 : 1;
-    const gap = use === 'watch' ? 30 : use === 'sit' || use === 'lie' || use === 'wash' || use === 'toilet' || use === 'run' || use === 'rock' ? 6 : 12;
+    const side = use === 'dine' ? -1 : item.x >= this.x ? -1 : 1;
+    const gap = use === 'watch' ? 30 : use === 'dine' ? 28 : use === 'sit' || use === 'lie' || use === 'wash' || use === 'toilet' || use === 'run' || use === 'rock' ? 6 : 12;
     const tx = Math.max(WALK.x0, Math.min(WALK.x1, item.x + side * gap));
     const plannedX = item.x;
     const ok = await this.walkTo(tx, item.floor);

@@ -13,6 +13,7 @@ export interface HumanSave {
   id: string; name: string; look: LookSave; stage: StageId; age: number;
   needs: Record<Need, number>; tank: number; x: number; floor: number;
   traits: string[]; role: string; outfit: string; gen: number; drawing?: DrawingSave;
+  pronoun?: 'he' | 'she' | 'they';
 }
 export interface ItemSave { id: string; x: number; floor: number; on?: number | boolean }
 export interface TankSave {

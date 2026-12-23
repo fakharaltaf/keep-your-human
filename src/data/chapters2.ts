@@ -168,7 +168,7 @@ export const PART2: ChapterDef[] = [
     wrong: {
       rock: { line: 'A rock. He named it. He walked it once. It did not go well.', gag: [{ m: 'hold' }, { act: 'nod' }, { m: 'roll' }, { act: 'sad' }] },
       hologram: { line: 'A hologram dog. He tried to pet it. His hand went through. Then his face.', gag: [{ m: 'flash' }, { act: 'beg' }, { act: 'faint' }] },
-      wheel2: { line: 'A second hamster wheel. He did not get in. He has heard what happened to his father.', gag: [{ m: 'stay' }, { act: 'refuse' }, { act: 'kickAway' }] },
+      wheel2: { line: 'A second hamster wheel. He did not get in. He has heard about the last hamster wheel.', gag: [{ m: 'stay' }, { act: 'refuse' }, { act: 'kickAway' }] },
     },
     need: ['dog'],
     right: { dog: 'A dog. He promises to walk it every day.' },

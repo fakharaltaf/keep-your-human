@@ -16,6 +16,7 @@ import { closePopover } from '../../ui/popover';
 import { C } from '../../art/palette';
 import type { Need } from '../state';
 import { music } from '../music';
+import { narrateAbout, pro } from '../pronouns';
 import { Graphics } from 'pixi.js';
 
 export const RESTART = Symbol('restart');
@@ -81,7 +82,9 @@ export class Story {
         await sc.setup?.(this, ch);
         music.setLayers(this.layers());
         g.focusTank(this.subject(ch).tank ?? this.home);
-        if (!this.auto) await chapterCard(ch.part === 2 && ch.age !== undefined ? `Age ${ch.age} · chapter ${ch.id} of 28` : `Chapter ${ch.id} of 14`, ch.title);
+        const subj = ch.who === 'friend' || ch.who === 'pair' ? this.main : this.subject(ch);
+        narrateAbout(subj?.s.pronoun, subj?.name ?? '');
+        if (!this.auto) await chapterCard(ch.part === 2 && ch.age !== undefined ? `Age ${ch.age} · chapter ${ch.id} of 28` : `Chapter ${ch.id} of 14`, pro(ch.title));
         await this.say(ch.intro);
         g.storyPhase = 'puzzle';
         if (sc.play) await sc.play(this, ch);
@@ -301,6 +304,7 @@ export class Story {
     const g = this.g;
     if (def.action) { tank.fx.label(subject.x, subject.y - 60 * subject.scale, def.label); sfx.pop(); await wait(0.4); return; }
     if (def.builds) await this.buildRooms(tank, def.builds);
+    if (def.id === 'table' && !tank.find('chair')) { const ch = g.placeAt(tank, ITEMS.chair, (def.spot?.x ?? x) - 34, 0); ch.labelled = true; }
     if (def.spot) {
       const old = tank.find(def.id);
       if (old && !def.control) tank.removeItem(old, false);

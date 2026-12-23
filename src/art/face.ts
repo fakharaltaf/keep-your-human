@@ -23,7 +23,9 @@ export class AlienFace {
   }
   get shown() { return this.k > 0.5; }
   update(dt: number) {
-    this.k += (this.target - this.k) * Math.min(1, dt * 3);
+    // ease in and out slowly; a big face should loom, not pop
+    const speed = this.target > this.k ? 1.6 : 1.2;
+    this.k += (this.target - this.k) * Math.min(1, dt * speed);
     this.view.visible = this.k > 0.01;
     this.view.y = this.baseY + (1 - this.k) * this.travel;
     this.view.alpha = Math.min(1, this.k * 1.6);

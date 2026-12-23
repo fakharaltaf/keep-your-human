@@ -1,5 +1,6 @@
 import { el, sprite } from './dom';
 import { settings } from '../engine/settings';
+import { pro } from '../engine/pronouns';
 
 /** The pet-care guide (and the alien's own thoughts) in a caption box. Tap to skip a line. */
 export class Narrator {
@@ -21,8 +22,9 @@ export class Narrator {
   /** Show lines one after another; resolves when the last is done. */
   async say(lines: string | string[], who: 'guide' | 'alien' = 'guide') {
     const my = ++this.token;
-    for (const line of Array.isArray(lines) ? lines : [lines]) {
+    for (const raw of Array.isArray(lines) ? lines : [lines]) {
       if (my !== this.token) return;
+      const line = who === 'guide' ? pro(raw) : raw;
       this.show(line, who);
       const words = line.split(/\s+/).length;
       await new Promise<void>((res) => {

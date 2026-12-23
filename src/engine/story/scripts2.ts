@@ -81,11 +81,11 @@ export const SCRIPTS2: Record<number, Script> = {
       const g = st.g, f = st.friend ?? st.main;
       delete f.extras.belly;
       sfx.pop();
-      const name = st.auto ? 'Pip' : await askName('Name the new human', 'e.g. Pip', 'Pip');
+      const { name, pronoun } = st.auto ? { name: 'Pip', pronoun: 'he' as const } : await askName('Name the new human', 'e.g. Pip', 'Pip');
       const look = randomLook();
       look.hairStyle = 'tuft';
       look.shirt = C.blueL;
-      const baby = g.spawnHuman({ id: 'c1', name, look, stage: 'baby', age: 0, needs: EMPTY_NEEDS(), tank: 0, x: f.x + 14, floor: 0, traits: [], role: 'child', outfit: 'basic', gen: 2 });
+      const baby = g.spawnHuman({ id: 'c1', name, look, stage: 'baby', age: 0, needs: EMPTY_NEEDS(), tank: 0, x: f.x + 14, floor: 0, traits: [], role: 'child', outfit: 'basic', gen: 2, pronoun });
       st.home.fx.burst('heart', baby.x, baby.y - 20, 6, 8, 30);
       if (!st.s.ages.includes(0)) st.s.ages.push(0);
       st.introduce('safety');

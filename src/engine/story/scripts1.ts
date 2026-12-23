@@ -34,7 +34,7 @@ export function furnish(st: Story, t: Tank, rooms: RoomId[], items: string[]) {
   for (const id of items) {
     const d = ITEMS[id];
     if (!d) continue;
-    const it = t.addItem(d, d.spot?.x ?? 0, t.upstairs ? d.spot?.floor ?? 0 : 0);
+    const it = t.addItem(d, id === 'chair' ? -104 : d.spot?.x ?? 0, t.upstairs ? d.spot?.floor ?? 0 : 0);
     it.labelled = true;
     if (d.control === 'sun' || d.control === 'fan') it.on = 1;
     if (id === 'blanket') placeOnBed(t, it);
@@ -129,7 +129,7 @@ export const SCRIPTS1: Record<number, Script> = {
       const t = st.home, m = st.main;
       for (const b of t.items.filter((i) => i.def.id === 'pizzabox')) { t.removeItem(b); await wait(0.12); }
       const table = t.find('table');
-      if (table) { await m.walkTo(table.x - 14); m.dir = 1; await m.perform('eat'); }
+      if (table) await m.goUse(table);
       st.g.showFace(t, 1.2, m);
       await m.perform('lookUp');
       await m.perform('lookUp');
@@ -277,8 +277,8 @@ export const SCRIPTS1: Record<number, Script> = {
     setup: (st) => { ensure(st, st.home, 'ballface', -10); st.main.place(-36, 0); st.main.dir = 1; },
     opts: (st) => ({
       placeRight: async () => {
-        const { look, name } = st.auto ? { look: randomLook(), name: 'Dot' } : await createHuman('Your human\'s new friend', 'Dot');
-        const f = st.g.spawnHuman({ id: 'h2', name, look, stage: 'adult', age: 24, needs: EMPTY_NEEDS(), tank: 0, x: 20, floor: 0, traits: [], role: 'friend', outfit: 'basic', gen: 1 });
+        const { look, name, pronoun } = st.auto ? { look: randomLook(), name: 'Dot', pronoun: 'they' as const } : await createHuman('Your human\'s new friend', 'Dot');
+        const f = st.g.spawnHuman({ id: 'h2', name, look, stage: 'adult', age: 24, needs: EMPTY_NEEDS(), tank: 0, x: 20, floor: 0, traits: [], role: 'friend', outfit: 'basic', gen: 1, pronoun });
         f.state = 'held'; f.y = TANK.innerTop; f.drop(0, 0);
         st.home.fx.label(20, -60, name, C.orangeL);
         await wait(1);
@@ -331,7 +331,7 @@ export const SCRIPTS1: Record<number, Script> = {
       let t1 = g.tank(1);
       if (!t1) {
         t1 = g.addTank(newTank(1));
-        furnish(st, t1, ['kitchen', 'bedroom', 'living', 'upstairs', 'closet', 'bathroom'], ['stove', 'table', 'bed', 'treadmill', 'toilet', 'shower', 'closet', 'tv', 'switch', 'sun', 'blanket', 'moon']);
+        furnish(st, t1, ['kitchen', 'bedroom', 'living', 'upstairs', 'closet', 'bathroom'], ['stove', 'table', 'chair', 'bed', 'treadmill', 'toilet', 'shower', 'closet', 'tv', 'switch', 'sun', 'blanket', 'moon']);
       }
       g.focusTank(t1, 0.55);
       g.cam.tx = (st.home.x + t1.x) / 2;
@@ -387,7 +387,7 @@ async function neighbourhood(st: Story) {
         const i = cards.indexOf(id);
         const t = target && tanks.includes(target) && !target.humans.length ? target : tanks.find((tk) => !tk.humans.length)!;
         const n = NEIGHBOURS[i];
-        const h = g.spawnHuman({ id, name: n.name, look: randomLook(), stage: 'adult', age: 22 + i * 4, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 0, floor: 0, traits: [], role: 'neighbour', outfit: 'basic', gen: 1 });
+        const h = g.spawnHuman({ id, name: n.name, look: randomLook(), stage: 'adult', age: 22 + i * 4, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 0, floor: 0, traits: [], role: 'neighbour', outfit: 'basic', gen: 1, pronoun: (['she', 'he', 'she'] as const)[i] });
         h.state = 'held'; h.y = TANK.innerTop; h.drop(0, 0);
         t.setLabel(n.name);
         t.fx.label(0, -60, n.name, C.orangeL);

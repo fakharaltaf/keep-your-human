@@ -4,7 +4,8 @@ import { chapter } from '../../data/chapters';
 import { drawHuman, pose } from '../../art/humanArt';
 import { C } from '../../art/palette';
 import { EMPTY_NEEDS } from '../state';
-import { askName } from '../../ui/dialog';
+import { askName, askPronoun } from '../../ui/dialog';
+import { narrateAbout } from '../pronouns';
 import { button, el } from '../../ui/dom';
 import { sfx, unlockAudio } from '../audio';
 import { music } from '../music';
@@ -30,6 +31,8 @@ export async function titleScreen(st: Story) {
     music.start();
     title.className = '';
     g.hud.hidden(false);
+    for (const h of g.humans) if (!h.s.pronoun && ['main', 'friend', 'child', 'gen'].includes(h.s.role)) h.s.pronoun = st.auto ? 'he' : await askPronoun(h.name);
+    g.save();
     return;
   }
   // the store
@@ -114,7 +117,7 @@ export async function titleScreen(st: Story) {
   };
   layout();
   g.overlay.addChild(scene);
-  title.replaceChildren(el('h1', {}, 'Keep Your Human', el('small', { text: 'You are a giant alien child. You just bought a pet.' })), el('div', { class: 'hint', text: 'Tap a human to adopt him' }));
+  title.replaceChildren(el('h1', {}, 'Keep Your Human', el('small', { text: 'You are a giant alien child. You just bought a pet.' })), el('div', { class: 'hint', text: 'Tap a human to take one home' }));
   title.className = 'show';
   let t = 0;
   let chosen: number | null = null;
@@ -147,15 +150,16 @@ export async function titleScreen(st: Story) {
   unlockAudio();
   music.start();
   await wait(0.5);
-  const name = st.auto ? 'Bob' : await askName('Name your human', 'e.g. Bob', 'Bob');
+  const { name, pronoun } = st.auto ? { name: 'Bob', pronoun: 'he' as const } : await askName('Name your human', 'e.g. Bob', 'Bob');
   g.modal = null;
   scene.destroy({ children: true });
   title.className = '';
   g.hud.hidden(false);
   const s = st.s;
   s.started = true;
-  const h = g.spawnHuman({ id: 'h1', name, look: { ...STORE[i] }, stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -60, floor: 0, traits: [], role: 'main', outfit: 'basic', gen: 1 });
+  const h = g.spawnHuman({ id: 'h1', name, look: { ...STORE[i] }, stage: 'adult', age: 25, needs: EMPTY_NEEDS(), tank: 0, x: -60, floor: 0, traits: [], role: 'main', outfit: 'basic', gen: 1, pronoun });
   g.home.setLabel(name);
+  narrateAbout(pronoun, name);
   g.save();
   if (st.auto) return;
   // the hand carries him home and drops him into the bare tank

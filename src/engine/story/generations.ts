@@ -15,6 +15,7 @@ import type { Tank } from '../tank';
 import type { PuzzleOpts, Story } from './runner';
 import { ensure, furnish, placeOnBed } from './scripts1';
 import { drawFamilyTree } from '../endless';
+import { narrateAbout } from '../pronouns';
 
 /** The current generation's human and tank. */
 function current(st: Story): { h: Human; t: Tank } | null {
@@ -44,6 +45,7 @@ export async function generationStep(st: Story) {
   const ch = /^\d+$/.test(kind) ? NEW_PROBLEMS.find((p) => p.id === Number(kind)) : CHAPTERS.find((c) => c.kind === kind && c.part === 1);
   if (!ch) { s.genQueue.shift(); return; }
   const known = s.solvedKinds.includes(ch.kind);
+  narrateAbout(h.s.pronoun, h.name);
   g.storyPhase = 'cinema';
   g.tray.set('hidden');
   g.focusTank(t);
@@ -146,11 +148,11 @@ async function nextGeneration(st: Story, h: Human, t: Tank) {
   g.tray.set('hidden');
   g.focusTank(t);
   await st.say(['Years pass.', `${h.name} has company now.`]);
-  const partner = g.spawnHuman({ id: `p${s.generation}`, name: pick(['Remy', 'Suki', 'Ivo', 'Tova', 'Lu', 'Wren']), look: randomLook(), stage: 'adult', age: h.s.age, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 30, floor: 0, traits: [pick(TRAIT_IDS)], role: 'genPartner', outfit: 'basic', gen: s.generation });
+  const partner = g.spawnHuman({ id: `p${s.generation}`, name: pick(['Remy', 'Suki', 'Ivo', 'Tova', 'Lu', 'Wren']), look: randomLook(), stage: 'adult', age: h.s.age, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 30, floor: 0, traits: [pick(TRAIT_IDS)], role: 'genPartner', outfit: 'basic', gen: s.generation, pronoun: pick(['he', 'she', 'they'] as const) });
   partner.state = 'held'; partner.y = TANK.innerTop; partner.drop(0, 0);
   await wait(1.2);
   const look = randomLook();
-  const baby = g.spawnHuman({ id: `c${s.generation + 1}`, name: pick(['Pim', 'Dot', 'Rolo', 'Fen', 'Juno', 'Bix', 'Ola', 'Tam', 'Kit', 'Nim', 'Sol']), look: { ...look, hairStyle: 'tuft' }, stage: 'baby', age: 0, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 0, floor: 0, traits: [], role: 'child', outfit: 'basic', gen: s.generation + 1 });
+  const baby = g.spawnHuman({ id: `c${s.generation + 1}`, name: pick(['Pim', 'Dot', 'Rolo', 'Fen', 'Juno', 'Bix', 'Ola', 'Tam', 'Kit', 'Nim', 'Sol']), look: { ...look, hairStyle: 'tuft' }, stage: 'baby', age: 0, needs: EMPTY_NEEDS(), tank: t.s.slot, x: 0, floor: 0, traits: [], role: 'child', outfit: 'basic', gen: s.generation + 1, pronoun: pick(['he', 'she'] as const) });
   t.fx.burst('heart', baby.x, baby.y - 20, 6, 8, 30);
   music.setMode('baby');
   await st.say('A baby.');

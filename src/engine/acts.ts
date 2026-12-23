@@ -207,6 +207,28 @@ export function useAct(h: Human, item: Item, done: () => void): Act {
         end: () => { h.rot = 0; h.yOff = 0; free(); },
       });
     }
+    case 'dine': {
+      // sit on the chair beside the table (or stand at its edge), reach for the plate, eat
+      const t = h.tank;
+      const chair = t?.items.find((i) => i.def.id === 'chair' && !i.inUse && i.floor === item.floor && Math.abs(i.x - item.x) < 60);
+      let bite = 0;
+      return A('dine', 6, (k) => {
+        const c = k % 1.3;
+        const reach = c < 0.45, toMouth = c >= 0.45 && c < 0.75;
+        const arm: [number, number] = reach ? [1.45, 0.25] : toMouth ? [2.15, 2.45] : [1.0, 1.6];
+        const base = chair ? pose({ crouch: 8.5, lL: [1.5, -1.5], lR: [1.4, -1.42], aL: [0.9, 1.2] }) : pose({ aL: [0.5, 0.6] });
+        return { p: { ...base, aR: arm, lean: reach ? 0.18 : 0.02, head: reach ? 0.25 : 0 }, f: { mouth: c >= 0.75 ? (Math.sin(k * 18) > 0 ? 'o' : 'line') : 'line', eyes: 'open' } };
+      }, {
+        start: () => {
+          claim();
+          if (chair) { chair.inUse = true; h.x = chair.x; h.yOff = -(chair.def.h * (chair.def.seat ?? 0.4) - 9.5); }
+          else if (t) h.x = item.x - t.halfW(item) - 5;
+          h.dir = Math.sign(item.x - h.x) || 1;
+        },
+        tick: (k) => { if (k > bite && k % 1.3 > 0.75) { bite = k + 1.2; sfx.nom(); t?.fx.crumbs(h.x + h.dir * 6, h.y + h.yOff - 36, 0xf4aa41); } },
+        end: () => { if (chair) chair.inUse = false; h.yOff = 0; free(); },
+      });
+    }
     case 'eat': {
       let bite = 0;
       return A('eat', 3.6, (t) => ({ p: pose({ aR: [2.0 + 0.35 * sin(t * 8), 2.3], lean: 0.05 }), f: { mouth: sin(t * 8) > 0 ? 'o' : 'line' } }), {

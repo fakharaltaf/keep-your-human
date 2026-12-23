@@ -1,6 +1,6 @@
 import type { Need, RoomId } from '../engine/state';
 
-export type Use = 'sit' | 'lie' | 'eat' | 'kick' | 'watch' | 'hug' | 'sniff' | 'cook' | 'wash' | 'toilet' | 'run' | 'dress' | 'play' | 'read' | 'draw' | 'rock';
+export type Use = 'dine' | 'sit' | 'lie' | 'eat' | 'kick' | 'watch' | 'hug' | 'sniff' | 'cook' | 'wash' | 'toilet' | 'run' | 'dress' | 'play' | 'read' | 'draw' | 'rock';
 export type Mount = 'floor' | 'ceiling' | 'wall';
 export type Control = 'sun' | 'fan' | 'lights' | 'power' | 'closet' | 'door';
 
@@ -43,8 +43,8 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   I({ id: 'pizzabox', label: 'pizza box', h: 6 }),
   // ---- chapter 2 ----
   I({ id: 'stove', label: 'stove', h: 38, use: 'cook', builds: ['kitchen'], spot: { floor: 0, x: -128 } }),
-  I({ id: 'table', label: 'table', h: 22, spot: { floor: 0, x: -86 }, satisfies: { food: 70 } }),
-  I({ id: 'plate', label: 'balanced plate', h: 8, spot: { floor: 0, x: -86 } }),
+  I({ id: 'table', label: 'table', h: 22, use: 'dine', spot: { floor: 0, x: -70 }, satisfies: { food: 70 } }),
+  I({ id: 'plate', label: 'balanced plate', h: 8, spot: { floor: 0, x: -70 } }),
   I({ id: 'cookie', label: 'cookie', h: 10 }),
   // ---- chapter 3 ----
   I({ id: 'walls', label: 'walls', sprite: 'brick', h: 16, builds: ['bedroom'] }),

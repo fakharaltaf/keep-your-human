@@ -3,9 +3,11 @@ import { dialog } from './dialog';
 import { CHAPTERS } from '../data/chapters';
 import { AGE_PAGES } from '../data/text';
 import type { Save } from '../engine/state';
+import { pro } from '../engine/pronouns';
 
 /** The Human Care Manual: facts, a Mistakes page that collects every wrong-item gag, and Growing Up. */
 export async function openManual(s: Save) {
+  manualSave = s;
   const body = el('div');
   const tabs = el('div', { class: 'tabs', role: 'tablist' });
   const pages: [string, () => Node][] = [
@@ -44,15 +46,18 @@ function mistakesPage(s: Save) {
   for (const [c, ms] of byCh) {
     const found = ms.filter((m) => s.manual.mistakes.includes(m.key));
     const ch = CHAPTERS.find((x) => x.id === c);
-    const row = el('div', { class: 'mrow' }, el('b', { text: `${c}. ${ch?.title ?? ''}` }), el('span', { class: 'tiles' }, ...ms.map((m) => el('span', { class: `tile ${s.manual.mistakes.includes(m.key) ? 'got' : ''}`, title: s.manual.mistakes.includes(m.key) ? m.title : 'not found yet' }, s.manual.mistakes.includes(m.key) ? sprite(m.sprite) : '?'))));
+    const sh = subjectFor(ch?.part ?? 1);
+    const row = el('div', { class: 'mrow' }, el('b', { text: `${c}. ${pro(ch?.title ?? '', sh?.pronoun ?? 'he', sh?.name ?? '')}` }), el('span', { class: 'tiles' }, ...ms.map((m) => el('span', { class: `tile ${s.manual.mistakes.includes(m.key) ? 'got' : ''}`, title: s.manual.mistakes.includes(m.key) ? m.title : 'not found yet' }, s.manual.mistakes.includes(m.key) ? sprite(m.sprite) : '?'))));
     wrap.append(row);
     for (const m of found) wrap.append(card(m.sprite, m.title, m.line, 'mistake'));
   }
   return wrap;
 }
 
+let manualSave: Save | null = null;
+const subjectFor = (part: number) => manualSave?.humans.find((h) => h.role === (part === 2 ? 'child' : 'main')) ?? manualSave?.humans.find((h) => h.role === 'gen');
 function allMistakes() {
-  return CHAPTERS.flatMap((c) => Object.entries(c.wrong).map(([id, w]) => ({ key: `${c.id}:${id}`, sprite: w.sprite ?? id, title: `Ch ${c.id}: ${w.label ?? id}`, line: w.line })));
+  return CHAPTERS.flatMap((c) => Object.entries(c.wrong).map(([id, w]) => { const h = subjectFor(c.part); return { key: `${c.id}:${id}`, sprite: w.sprite ?? id, title: `Ch ${c.id}: ${w.label ?? id}`, line: pro(w.line, h?.pronoun ?? 'he', h?.name ?? '') }; }));
 }
 
 function card(icon: string, title: string, text: string, cls = '') {

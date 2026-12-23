@@ -20,13 +20,35 @@ export function dialog<T>(o: { title: string; body?: (Node | string)[]; buttons:
   });
 }
 
-export async function askName(title: string, placeholder: string, fallback: string): Promise<string> {
+export type PronounChoice = 'he' | 'she' | 'they';
+
+/** Three buttons: she / he / they. */
+export function pronounPicker(initial: PronounChoice | null, onPick: (p: PronounChoice) => void) {
+  const row = el('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Pronouns' });
+  for (const [p, label] of [['she', 'she / her'], ['he', 'he / him'], ['they', 'they / them']] as const) {
+    const b = el('button', { type: 'button', class: 'tab', role: 'radio', 'aria-pressed': String(initial === p), text: label });
+    b.style.width = 'auto'; b.style.borderRadius = '12px';
+    b.addEventListener('click', () => { onPick(p); row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+    row.append(b);
+  }
+  return el('div', {}, el('b', { text: 'Pronouns' }), row);
+}
+
+export async function askName(title: string, placeholder: string, fallback: string): Promise<{ name: string; pronoun: PronounChoice }> {
   const input = el('input', { type: 'text', maxlength: '14', placeholder, 'aria-label': 'Name' }) as HTMLInputElement;
-  const p = dialog({ title, body: [input], buttons: [{ label: 'Done', value: 'ok', primary: true }] });
+  let pronoun: PronounChoice = 'they';
+  const p = dialog({ title, body: [input, pronounPicker('they', (v) => { pronoun = v; })], buttons: [{ label: 'Done', value: 'ok', primary: true }] });
   setTimeout(() => input.focus(), 50);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') (input.closest('.panel')!.querySelector('.primary') as HTMLElement).click(); });
   await p;
-  return input.value.trim().replace(/[<>]/g, '').slice(0, 14) || fallback;
+  return { name: input.value.trim().replace(/[<>]/g, '').slice(0, 14) || fallback, pronoun };
+}
+
+/** For older saves: ask once which pronouns a human uses. */
+export async function askPronoun(name: string): Promise<PronounChoice> {
+  let pronoun: PronounChoice = 'they';
+  await dialog({ title: `How should the guide talk about ${name}?`, body: [pronounPicker(null, (v) => { pronoun = v; })], buttons: [{ label: 'Done', value: 1, primary: true }] });
+  return pronoun;
 }
 
 /** A fact card for the Human Care Manual. */

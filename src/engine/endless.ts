@@ -42,8 +42,14 @@ export function startEndless(st: Story): () => void {
     checkT++;
     if (s.day !== lastDay) {
       lastDay = s.day;
-      const happy = g.humans.filter((h) => isHappy(h, s.introduced)).length;
-      if (happy) { s.stars += happy * ENDLESS.starsPerHappyDay; g.fx.label(g.cam.x, g.cam.y - 120, `+${happy * ENDLESS.starsPerHappyDay} stars`, C.yellow); sfx.ding(); }
+      // every human earns something; well-kept humans earn more, fully happy ones a bonus
+      let earned = 0;
+      for (const h of g.humans) {
+        const ks = s.introduced.filter((k) => k !== 'warmth');
+        const avg = ks.reduce((n, k) => n + h.s.needs[k], 0) / Math.max(1, ks.length);
+        earned += Math.max(0, Math.min(4, Math.round((avg - 35) / 15))) + (isHappy(h, s.introduced) ? ENDLESS.starsPerHappyDay : 0);
+      }
+      if (earned) { s.stars += earned; g.hud.toast(`Day ${s.day}: +${earned} Stars from happy humans`, 'star'); sfx.ding(); }
       if (event && s.day >= event.until) endEvent(st, event.id), (event = null);
       if (s.day >= nextEvent) { event = startEvent(st); nextEvent = s.day + ENDLESS.eventEveryDays[0] + ((Math.random() * 2) | 0); }
       if (Math.random() < ENDLESS.collectibleChance && s.collectibles.length < COLLECTIBLES.length) dropCollectible(st);

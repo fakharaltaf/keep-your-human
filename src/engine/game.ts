@@ -326,7 +326,8 @@ export class Game {
     else {
       const it = c.item;
       if (it.inUse) for (const h of c.from?.humans ?? []) if (h.state === 'act') void h.perform('confused');
-      it.carried = true; it.grounded = false; it.vx = it.vy = 0;
+      c.from?.liftFrom(it);
+      it.carried = true; it.grounded = false; it.onTop = false; it.vx = it.vy = 0;
       if (c.from) { it.x += c.from.x; }
       this.carryLayer.addChild(it.sprite);
     }

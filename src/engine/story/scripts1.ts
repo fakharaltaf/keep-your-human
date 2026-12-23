@@ -121,7 +121,7 @@ export const SCRIPTS1: Record<number, Script> = {
         await st.placeRight(st.home, st.main, def, x, y);
         if (def.id === 'plate') {
           const plate = st.home.find('plate'), table = st.home.find('table');
-          if (plate && table) { plate.x = table.x; plate.y = table.y - table.def.h * 0.92; plate.grounded = true; }
+          if (plate && table) { plate.x = table.x; plate.y = table.y - table.def.h * 0.9; plate.grounded = true; plate.onTop = true; }
           await plateGame(st.g, st.auto);
         }
       },

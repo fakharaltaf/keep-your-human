@@ -15,7 +15,7 @@ export interface HumanSave {
   traits: string[]; role: string; outfit: string; gen: number; drawing?: DrawingSave;
   pronoun?: 'he' | 'she' | 'they';
 }
-export interface ItemSave { id: string; x: number; floor: number; on?: number | boolean }
+export interface ItemSave { id: string; x: number; floor: number; on?: number | boolean; onTop?: boolean }
 export interface TankSave {
   slot: number; rooms: RoomId[]; items: ItemSave[]; theme: number;
   lights: boolean; sun: number; sunStart: number; fan: number; moon: boolean;

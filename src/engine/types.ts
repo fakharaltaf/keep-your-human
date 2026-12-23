@@ -9,6 +9,7 @@ export interface Item {
   rot: number;
   squash: number; squashV: number;
   grounded: boolean;
+  onTop?: boolean; // resting on a table rather than the floor
   carried: boolean;
   inUse: boolean;
   removed: boolean;

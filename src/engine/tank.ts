@@ -54,8 +54,10 @@ export class Tank {
     this.redraw();
     for (const it of s.items) {
       const def = ITEMS[it.id];
-      if (def) { const item = this.addItem(def, it.x, it.floor ?? 0); item.grounded = true; item.labelled = true; item.on = typeof it.on === 'number' ? it.on : it.on ? 1 : 0; }
+      if (def) { const item = this.addItem(def, it.x, it.floor ?? 0); item.grounded = true; item.labelled = true; item.on = typeof it.on === 'number' ? it.on : it.on ? 1 : 0; if (it.onTop) item.onTop = true; }
     }
+    // put things back on the tables they were left on
+    for (const it of this.items) if (it.onTop) { const s = this.surfaceAt(it, -Infinity, Infinity); if (s) this.restOn(it, s); else it.onTop = false; }
   }
 
   get x() { return this.root.x; }
@@ -156,6 +158,27 @@ export class Tank {
     this.items = this.items.filter((i) => i !== it);
   }
 
+  /** A table (or similar) under a small falling item whose top lies between y0 and y1. */
+  surfaceAt(it: Item, y0: number, y1: number): Item | undefined {
+    if (it.def.h > 20 || it.def.top || it.def.mount) return undefined;
+    return this.items.find((s) => {
+      if (!s.def.top || s === it || s.removed || s.carried || !s.grounded || s.temp) return false;
+      const top = s.y - s.def.h * s.def.top;
+      return Math.abs(it.x - s.x) < this.halfW(s) * 0.85 && top >= y0 - 0.5 && top <= y1;
+    });
+  }
+
+  restOn(it: Item, s: Item) {
+    it.y = s.y - s.def.h * s.def.top!; it.floor = s.floor; it.onTop = true; it.grounded = true; it.vy = 0;
+    if (this.itemLayer.children.indexOf(it.sprite) < this.itemLayer.children.indexOf(s.sprite)) this.itemLayer.addChild(it.sprite); // drawn in front of the table
+  }
+
+  /** Lifting a table drops whatever was on it. */
+  liftFrom(s: Item) {
+    if (!s.def.top) return;
+    for (const it of this.items) if (it.onTop && it.grounded && Math.abs(it.x - s.x) < this.halfW(s) && it.y < s.y) { it.grounded = false; it.onTop = false; it.vy = 0; }
+  }
+
   find(id: string) { return this.items.find((i) => i.def.id === id && !i.removed && !i.temp); }
   count(id: string) { return this.items.filter((i) => i.def.id === id && !i.removed && !i.temp).length; }
 
@@ -181,7 +204,14 @@ export class Tank {
       const floor = this.floorBelow(it.x, prevBottom);
       const fy = this.floorY(floor);
       const bottom = it.def.roll ? it.y + it.def.h / 2 : it.y;
-      if (it.vy > 0 && bottom >= fy) {
+      const table = it.vy > 0 && !it.def.roll ? this.surfaceAt(it, prevBottom, bottom) : undefined;
+      if (table) {
+        const sp = it.vy;
+        this.restOn(it, table);
+        it.squashV = -Math.min(sp, 1000) * 0.0035;
+        this.onLand?.(this, it, sp);
+      } else if (it.vy > 0 && bottom >= fy) {
+        it.onTop = false;
         const sp = it.vy;
         it.y -= bottom - fy;
         it.floor = floor;
@@ -195,6 +225,7 @@ export class Tank {
       it.vx *= Math.exp(-(it.def.roll ? 1.1 : it.def.id === 'dog' ? 1.5 : 9) * dt);
       if (Math.abs(it.vx) < 3) it.vx = 0;
       wall();
+      if (it.onTop && !this.surfaceAt(it, it.y - 1, it.y + 1)) { it.onTop = false; it.grounded = false; } // slid off the edge
     }
     if (it.def.roll) it.rot += (it.vx * dt) / (it.def.h / 2);
   }
@@ -339,7 +370,7 @@ export class Tank {
 
   /** Write runtime state back into the save object. */
   sync() {
-    this.s.items = this.items.filter((i) => !i.temp && !i.carried && !i.removed).map((i) => ({ id: i.def.id, x: Math.round(i.x), floor: i.floor, on: i.on || undefined }));
+    this.s.items = this.items.filter((i) => !i.temp && !i.carried && !i.removed).map((i) => ({ id: i.def.id, x: Math.round(i.x), floor: i.floor, on: i.on || undefined, onTop: i.onTop || undefined }));
     for (const h of this.humans) h.sync();
   }
 }

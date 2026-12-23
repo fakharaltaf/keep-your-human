@@ -21,6 +21,7 @@ export interface ItemDef {
   action?: boolean; // a tray card that does something instead of placing an item
   small?: boolean; // fits through a toilet-roll tube: a choking risk for babies
   tint?: number;
+  top?: number; // small things can rest on it, this fraction of h above its base
 }
 
 const I = (d: ItemDef) => d;
@@ -42,8 +43,8 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   I({ id: 'fishflakes', label: 'fish flakes', h: 14 }),
   I({ id: 'pizzabox', label: 'pizza box', h: 6 }),
   // ---- chapter 2 ----
-  I({ id: 'stove', label: 'stove', h: 38, use: 'cook', builds: ['kitchen'], spot: { floor: 0, x: -128 } }),
-  I({ id: 'table', label: 'table', h: 22, use: 'dine', spot: { floor: 0, x: -70 }, satisfies: { food: 70 } }),
+  I({ id: 'stove', label: 'stove', h: 38, top: 0.97, use: 'cook', builds: ['kitchen'], spot: { floor: 0, x: -128 } }),
+  I({ id: 'table', label: 'table', h: 22, top: 0.9, use: 'dine', spot: { floor: 0, x: -70 }, satisfies: { food: 70 } }),
   I({ id: 'plate', label: 'balanced plate', h: 8, spot: { floor: 0, x: -70 } }),
   I({ id: 'cookie', label: 'cookie', h: 10 }),
   // ---- chapter 3 ----

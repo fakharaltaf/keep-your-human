@@ -19,11 +19,17 @@ export async function playGag(c: GagCtx, steps: GagStep[]) {
   const all = [c.subject, ...c.others];
   for (const h of all) h.scripted++;
   let held: (() => void) | null = null;
-  const follow = (fn: () => void) => { held = fn; };
-  const loop = () => { if (held) { held(); requestAnimationFrame(loop); } };
+  let looping = false;
+  const loop = () => { if (held) { held(); requestAnimationFrame(loop); } else looping = false; };
+  // start following straight away, so a held item moves with the hand from the first frame
+  const follow = (fn: () => void) => { held = fn; fn(); if (!looping) { looping = true; requestAnimationFrame(loop); } };
+  // keep the close-up on him while the gag plays, even if he runs
+  let cam = true;
+  const camLoop = () => { if (!cam) return; if (c.subject.tank) c.g.cam.focus(c.subject.tank.x + c.subject.x, c.subject.y - 30, c.g.cam.tz / c.g.cam.base); requestAnimationFrame(camLoop); };
+  requestAnimationFrame(camLoop);
   try {
     for (const s of steps) {
-      if ('m' in s) { held = null; await motion(c, s.m, s.n ?? 6, follow); requestAnimationFrame(loop); }
+      if ('m' in s) { held = null; await motion(c, s.m, s.n ?? 6, follow); }
       else if ('act' in s) {
         const who = s.who === 'other' ? c.others : s.who === 'all' ? all : [c.subject];
         await Promise.all(who.map((h) => h.perform(s.act)));
@@ -38,6 +44,7 @@ export async function playGag(c: GagCtx, steps: GagStep[]) {
     }
   } finally {
     held = null;
+    cam = false;
     for (const h of all) h.scripted = Math.max(0, h.scripted - 1);
     if (c.item && !c.item.removed) c.tank.removeItem(c.item);
   }

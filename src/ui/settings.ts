@@ -22,12 +22,16 @@ export async function openSettings(): Promise<boolean> {
   motion.checked = settings.reducedMotion;
   motion.style.width = '28px'; motion.style.height = '28px';
   motion.addEventListener('change', () => { settings.reducedMotion = motion.checked; saveSettings(); });
-  const r = await dialog<'close' | 'reset'>({
+  const r = await dialog<'close' | 'reset' | 'credits'>({
     title: 'Settings',
     body: [range('Music', 'music'), range('Sound', 'sound'), el('label', {}, el('b', { text: 'Text size ' }), size), el('p', {}, el('label', {}, el('b', { text: 'Narration speed ' }), narr), el('br'), el('small', { text: 'Tip: the › on a caption skips it.' })), el('p', {}, el('label', {}, motion, el('b', { text: ' Reduced motion (no shake, no zoom pops)' })))],
-    buttons: [{ label: 'Reset save…', value: 'reset', danger: true }, { label: 'Close', value: 'close', primary: true }],
+    buttons: [{ label: 'Credits', value: 'credits' }, { label: 'Reset save…', value: 'reset', danger: true }, { label: 'Close', value: 'close', primary: true }],
     closeValue: 'close',
   });
+  if (r === 'credits') {
+    await dialog({ title: 'Credits', body: ['Keep Your Human. Design, code, sound and music: made for you, in code.', el('p', {}, 'Item and emote art: ', el('a', { href: './sprites/OPENMOJI-LICENSE.txt', target: '_blank', rel: 'noopener', text: 'OpenMoji' }), ' (CC BY-SA 4.0), the open-source emoji project. Extra items drawn in the same style.'), 'Font: Fredoka (SIL Open Font License).', 'Built with PixiJS, Vite and TypeScript.'], buttons: [{ label: 'Close', value: 0, primary: true }] });
+    return false;
+  }
   if (r !== 'reset') return false;
   const sure = await dialog({ title: 'Reset everything?', body: ['Your human, house and Manual will be gone. Settings stay.'], buttons: [{ label: 'Yes, start over', value: true, danger: true }, { label: 'Keep my human', value: false, primary: true }], closeValue: false });
   return sure;

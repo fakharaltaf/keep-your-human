@@ -15,6 +15,14 @@ export async function openManual(s: Save) {
     ['Mistakes', () => mistakesPage(s)],
   ];
   if (s.part2Unlocked) pages.push(['Growing Up', () => growing(s)]);
+  pages.push(['How to play', () => cards([
+    card('pizza', 'Give things', 'Drag an item from the tray at the bottom into the tank. Or tap it to drop it in.'),
+    card('magnifier', 'Look closer', 'Tap your human for a clue. Pinch, scroll or double-tap to zoom. Drag empty space to pan.'),
+    card('exclaim', 'Move things', 'Drag your human or any item. Drag an item out of the tank to remove it. Throw things, gently.'),
+    card('sun', 'Dials and switches', 'Tap a placed sun, fan, light switch, closet or power box to adjust it.'),
+    card('fastforward', 'Free time', 'Between problems, play with toys or press "1 week" to move the story on.'),
+    card('heart', 'Trust', 'Right answers raise Trust, wrong ones lower it a little. Wrong answers are still worth trying: every gag goes in your Mistakes page.'),
+  ], '')]);
   const show = (i: number) => {
     tabs.querySelectorAll('.tab').forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
     body.replaceChildren(pages[i][1]());

@@ -1,5 +1,5 @@
 import type { Settings } from './state';
-import { setVolumes } from './audio';
+import { setBuzz, setVolumes } from './audio';
 
 const KEY = 'kyh-settings';
 export const settings: Settings = { music: 0.6, sound: 0.8, textSize: 1, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, narration: 1 };
@@ -21,4 +21,5 @@ function applySettings() {
   document.documentElement.style.setProperty('--ts', String(settings.textSize));
   document.documentElement.classList.toggle('reduced', settings.reducedMotion);
   setVolumes(settings.music, settings.sound);
+  setBuzz(!settings.reducedMotion);
 }

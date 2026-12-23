@@ -31,6 +31,8 @@ await Promise.all([
 ]);
 
 const game = new Game(app);
+const loading = document.getElementById('loading');
+if (loading) { loading.style.opacity = '0'; setTimeout(() => loading.remove(), 450); }
 const story = new Story(game);
 story.scripts = { ...SCRIPTS1, ...SCRIPTS2 };
 const params = new URLSearchParams(location.search);

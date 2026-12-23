@@ -88,10 +88,15 @@ function mumble(syllables = 3, pitch = 1, vol = 0.18) {
   }
 }
 
+/** A tiny buzz on phones for big moments (skipped with reduced motion or no support). */
+let buzzOk = true;
+export function setBuzz(on: boolean) { buzzOk = on; }
+const buzz = (ms: number | number[]) => { if (buzzOk && 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches) try { navigator.vibrate(ms); } catch { /* ignore */ } };
+
 export const sfx = {
-  squish: () => { noise(0.18, 'lowpass', 2400, 300, 0.45, 5); tone('sine', 320, 90, 0.15, 0.22); },
+  squish: () => { noise(0.18, 'lowpass', 2400, 300, 0.45, 5); tone('sine', 320, 90, 0.15, 0.22); buzz(12); },
   pop: () => tone('sine', 520, 1150, 0.09, 0.28),
-  thud: (power = 1) => { tone('sine', 150, 45, 0.22, 0.5 * power); noise(0.12, 'lowpass', 700, 200, 0.3 * power); },
+  thud: (power = 1) => { tone('sine', 150, 45, 0.22, 0.5 * power); noise(0.12, 'lowpass', 700, 200, 0.3 * power); if (power > 0.6) buzz(18); },
   bonk: () => { tone('triangle', 950, 700, 0.12, 0.22); tone('sine', 1900, 1500, 0.08, 0.1); },
   tap: () => tone('sine', 2600, 2400, 0.035, 0.1),
   whoosh: () => noise(0.25, 'bandpass', 400, 2200, 0.22, 1.5),
@@ -100,7 +105,7 @@ export const sfx = {
   sneeze: () => { mumble(1, 1.6, 0.15); noise(0.25, 'highpass', 3000, 1500, 0.3, 0.7, 0.15); },
   kick: () => { tone('sine', 200, 80, 0.08, 0.35); noise(0.05, 'lowpass', 2000, 500, 0.2); },
   mumble,
-  buzzer: () => { tone('square', 140, 110, 0.35, 0.18); tone('sawtooth', 145, 112, 0.35, 0.1); },
+  buzzer: () => { tone('square', 140, 110, 0.35, 0.18); tone('sawtooth', 145, 112, 0.35, 0.1); buzz([30, 40, 30]); },
   ding: () => { tone('sine', 880, 880, 0.25, 0.22); tone('sine', 1320, 1320, 0.35, 0.14, 0.08); },
   fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.22, 0.2, i * 0.11)); },
   tick: () => tone('square', 1800, 1700, 0.03, 0.12),
